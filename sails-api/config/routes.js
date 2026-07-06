@@ -1,0 +1,22 @@
+module.exports.routes = {
+  'GET /api/specialist/health': 'SpecialistController.health',
+  'POST /api/specialist/auth/login': 'SpecialistController.login',
+  'GET /api/specialist/bootstrap': 'SpecialistController.bootstrap',
+  'GET /api/specialist/summary': 'SpecialistController.summary',
+  'GET /api/specialist/profile': 'SpecialistController.getSpecialist',
+  'PATCH /api/specialist/profile': 'SpecialistController.updateSpecialist',
+  'GET /api/specialist/referrals': 'SpecialistController.listReferrals',
+  'GET /api/specialist/referrals/:id': 'SpecialistController.getReferral',
+  'POST /api/specialist/referrals/:id/accept': 'SpecialistController.acceptReferral',
+  'POST /api/specialist/referrals/:id/reject': 'SpecialistController.rejectReferral',
+  'PATCH /api/specialist/referrals/:id/notes': 'SpecialistController.updateConsultationNotes',
+  'PATCH /api/specialist/referrals/:id/results': 'SpecialistController.updateConsultationResults',
+  'PATCH /api/specialist/referrals/:id/status': 'SpecialistController.updateConsultationStatus',
+  'GET /api/specialist/schedule': 'SpecialistController.getSchedule',
+  'PATCH /api/specialist/schedule': 'SpecialistController.updateSchedule',
+
+  'POST /api/appointments': 'AppointmentController.createAppointment',
+  'GET /api/appointments': 'AppointmentController.listAppointments',
+  'GET /api/appointments/:id': 'AppointmentController.getAppointment',
+  'PATCH /api/appointments/:id/status': 'AppointmentController.updateAppointmentStatus',
+};

@@ -1,0 +1,17 @@
+{
+  "name": "specialist-module-sails-api",
+  "version": "1.0.0",
+  "description": "Sails.js REST API backend for the OKIEDOC+ specialist module.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js"
+  },
+  "dependencies": {
+    "sails": "^1.5.18",
+    "jsonwebtoken": "^9.1.2",
+    "bcrypt": "^5.1.1",
+    "joi": "^17.11.0"
+  },
+  "private": true
+}

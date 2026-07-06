@@ -1,0 +1,27 @@
+{
+  "name": "doctordashboard",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "api": "npm --prefix sails-api start"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "^2.1.2",
+    "bcrypt": "^6.0.0",
+    "expo": "~55.0.26",
+    "expo-constants": "~55.0.16",
+    "expo-document-picker": "~55.0.14",
+    "expo-status-bar": "~55.0.6",
+    "joi": "^18.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "prop-types": "^15.8.1",
+    "react": "19.2.0",
+    "react-native": "0.83.6",
+    "react-native-safe-area-context": "~5.6.2"
+  },
+  "private": true
+}

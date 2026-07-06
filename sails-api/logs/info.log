@@ -1,0 +1,4 @@
+{"timestamp":"2026-07-06T20:55:43.427Z","level":"INFO","module":"Auth","message":"JWT verified successfully","userId":"specialist-cardio-1","role":"Specialist"}
+{"timestamp":"2026-07-06T20:57:34.245Z","level":"INFO","module":"Auth","message":"JWT verified successfully","userId":"specialist-cardio-1","role":"Specialist"}
+{"timestamp":"2026-07-06T21:12:59.949Z","level":"INFO","module":"Auth","message":"JWT verified successfully","userId":"specialist-balane-1","role":"Specialist"}
+{"timestamp":"2026-07-06T21:13:10.784Z","level":"INFO","module":"Auth","message":"JWT verified successfully","userId":"specialist-balane-1","role":"Specialist"}
