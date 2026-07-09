@@ -12,35 +12,53 @@ function Detail({ label, value }) {
   );
 }
 
-export default function PatientInfoCard({ patient }) {
+function formatAgeLabel(age) {
+  const text = String(age).trim();
+  if (age === undefined || age === null || text === '' || text.toLowerCase() === 'null' || text.toLowerCase() === 'undefined') {
+    return 'N/A';
+  }
+  return `${text} years`;
+}
+
+export default function PatientInfoCard({ patient = {} }) {
+  const allergies = Array.isArray(patient.allergies) ? patient.allergies.filter(Boolean) : [];
+  const medicalHistory = Array.isArray(patient.medicalHistory) ? patient.medicalHistory.filter(Boolean) : [];
   return (
     <SectionCard title="Patient Information">
       <View style={styles.detailGrid}>
-        <Detail label="Queue Number" value={patient.queueNumber} />
-        <Detail label="Consultation Type" value={patient.consultationType} />
-        <Detail label="Age" value={`${patient.age} years`} />
-        <Detail label="Gender" value={patient.gender} />
-        <Detail label="Blood Type" value={patient.bloodType} />
-        <Detail label="Contact" value={patient.contact} />
+       <Detail label="Queue Number" value={patient.queueNumber || 'N/A'} />
+       <Detail label="Consultation Type" value={patient.consultationType || 'Not specified'} />
+       <Detail label="Age" value={formatAgeLabel(patient.age)} />
+       <Detail label="Gender" value={patient.gender || 'Not specified'} />
+       <Detail label="Blood Type" value={patient.bloodType || 'Not specified'} />
+       <Detail label="Contact" value={patient.contact || 'Not specified'} />
       </View>
 
       <View style={styles.divider} />
 
       <Text style={styles.groupTitle}>Allergies</Text>
       <View style={styles.chips}>
-        {patient.allergies.map((allergy) => (
-          <View key={allergy} style={styles.allergyChip}>
-            <Text style={styles.allergyText}>{allergy}</Text>
-          </View>
-        ))}
+       {allergies.length ? (
+         allergies.map((allergy) => (
+           <View key={allergy} style={styles.allergyChip}>
+             <Text style={styles.allergyText}>{allergy}</Text>
+           </View>
+         ))
+       ) : (
+         <Text style={styles.emptyText}>No recorded allergies</Text>
+       )}
       </View>
 
       <Text style={[styles.groupTitle, styles.historyTitle]}>Medical History</Text>
-      {patient.medicalHistory.map((item) => (
-        <Text key={item} style={styles.historyItem}>
-          {item}
-        </Text>
-      ))}
+      {medicalHistory.length ? (
+       medicalHistory.map((item) => (
+         <Text key={item} style={styles.historyItem}>
+           {item}
+         </Text>
+       ))
+      ) : (
+       <Text style={styles.emptyText}>Not specified</Text>
+      )}
     </SectionCard>
   );
 }
@@ -95,6 +113,11 @@ const styles = StyleSheet.create({
     color: '#dc2626',
     fontSize: 12,
     fontWeight: '900',
+  },
+  emptyText: {
+    color: '#64748b',
+    fontSize: 12,
+    fontStyle: 'italic',
   },
   historyTitle: {
     marginTop: 18,

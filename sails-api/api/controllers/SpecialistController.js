@@ -149,38 +149,6 @@ module.exports = {
   },
 
   /**
-   * POST /api/specialist/referrals/:id/accept
-   * Accepts a pending referral, setting status → Accepted and consultationStatus → In Progress.
-   */
-  acceptReferral(req, res) {
-    try {
-      return res.json(specialistStore.acceptReferral(req.params.id));
-    } catch (error) {
-      return sendError(res, error);
-    }
-  },
-
-  /**
-   * POST /api/specialist/referrals/:id/reject
-   * Rejects a pending referral. Body: { rejectionNote: string }
-   * rejectionNote is required and sanitized before storage.
-   */
-  rejectReferral(req, res) {
-    try {
-      const { rejectionNote } = requireBody(req);
-
-      if (!rejectionNote || !String(rejectionNote).trim()) {
-        return res.badRequest({ error: 'A rejection note is required when rejecting a referral.' });
-      }
-
-      const sanitizedNote = sanitizeInput(String(rejectionNote).trim());
-      return res.json(specialistStore.rejectReferral(req.params.id, sanitizedNote));
-    } catch (error) {
-      return sendError(res, error);
-    }
-  },
-
-  /**
    * PATCH /api/specialist/referrals/:id/notes
    * Update specialist clinical notes for an accepted referral.
    * Body: { clinicalFindings, specializedAssessment, treatmentPlan }
@@ -212,17 +180,17 @@ module.exports = {
 
   /**
    * PATCH /api/specialist/referrals/:id/status
-   * Update the consultationStatus. Body: { consultationStatus: 'In Progress'|'Completed'|'Cancelled' }
+   * Update the consultationStatus. Body: { consultationStatus: 'Approved'|'Completed'|'Cancelled', rejectionNote?: string }
    */
   updateConsultationStatus(req, res) {
     try {
-      const { consultationStatus } = requireBody(req);
+     const { consultationStatus, rejectionNote } = requireBody(req);
 
       if (!consultationStatus) {
         return res.badRequest({ error: 'consultationStatus is required.' });
       }
 
-      return res.json(specialistStore.updateConsultationStatus(req.params.id, consultationStatus));
+     return res.json(specialistStore.updateConsultationStatus(req.params.id, consultationStatus, rejectionNote));
     } catch (error) {
       return sendError(res, error);
     }

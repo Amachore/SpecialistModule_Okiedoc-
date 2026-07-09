@@ -1,91 +1,22 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import ActionButton from '../components/ActionButton';
 import EmptyState from '../components/EmptyState';
 import Header from '../components/Header';
-import ReferralModal from '../components/ReferralModal';
 import SectionCard from '../components/SectionCard';
 import StatusBadge from '../components/StatusBadge';
 
 function getReferralTypeLabel(type) {
-  return type === 'therapist' ? 'Refer to Therapist' : 'Refer to Specialist';
+  return type === 'therapist' ? 'Therapy Referral' : 'Specialist Referral';
 }
 
 export default function ReferralsScreen({
-  doctor,
   patients,
   patient,
   onSelectPatient,
   onUpdatePatient,
-  onReferralModalVisibleChange,
 }) {
-  const [referralModalVisible, setReferralModalVisible] = useState(false);
-  const [referralDraftType, setReferralDraftType] = useState('specialist');
-
-  const openReferralModal = (type) => {
-    setReferralDraftType(type);
-    setReferralModalVisible(true);
-    if (onReferralModalVisibleChange) {
-      onReferralModalVisibleChange(true);
-    }
-  };
-
-  const closeReferralModal = () => {
-    setReferralModalVisible(false);
-    if (onReferralModalVisibleChange) {
-      onReferralModalVisibleChange(false);
-    }
-  };
-
-  const submitNewReferral = (referralData) => {
-    const createdAt = Date.now();
-    const referralId = `ref-${createdAt}`;
-    const label = referralData.type === 'therapist' ? 'Therapist' : 'Specialist';
-    const notes = (referralData.notes || '').trim();
-
-    onUpdatePatient(patient.id, (currentPatient) => ({
-      ...currentPatient,
-      referrals: [
-        ...currentPatient.referrals,
-        {
-          id: referralId,
-          type: referralData.type,
-          department: referralData.department,
-          urgency: referralData.urgency,
-          reason: referralData.reason,
-          notes,
-          status: 'Pending',
-          createdAt: referralData.timestamp,
-        },
-      ],
-      consultationHistory: [
-        ...currentPatient.consultationHistory,
-        {
-          id: `hist-${referralId}`,
-          date: new Date().toISOString().slice(0, 10),
-          doctor: doctor.name,
-          department: doctor.specialty,
-          diagnosis: `Referral to ${label}`,
-          summary: `Referred to ${referralData.department} with ${referralData.urgency.toLowerCase()} urgency. Reason: ${referralData.reason}${
-            notes ? ` Notes: ${notes}` : ''
-          }`,
-        },
-      ],
-      messages: [
-        ...currentPatient.messages,
-        {
-          id: `msg-${referralId}`,
-          type: 'system',
-          text: `${label} referral created to ${referralData.department}.`,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        },
-      ],
-    }));
-
-    Alert.alert('Referral created', `${patient.name} has been referred to ${referralData.department}.`);
-  };
-
   const deleteReferral = (referral) => {
     Alert.alert(
       'Delete referral',
@@ -143,41 +74,11 @@ export default function ReferralsScreen({
           })}
         </ScrollView>
 
-        <SectionCard title="Referral Form" subtitle="Create specialist and therapist referrals">
-          <View style={styles.patientRow}>
-            <View style={styles.patientAvatar}>
-              <Text style={styles.patientAvatarText}>{patient.initials}</Text>
-            </View>
-            <View style={styles.patientInfo}>
-              <Text style={styles.patientName}>{patient.name}</Text>
-              <Text style={styles.patientMeta}>
-                {patient.queueNumber} - {patient.specialty}
-              </Text>
-              <Text style={styles.patientConcern}>{patient.complaint}</Text>
-            </View>
-            <StatusBadge status={patient.status} compact />
-          </View>
-
-          <View style={styles.referralActions}>
-            <ActionButton
-              title="Refer to Specialist"
-              onPress={() => openReferralModal('specialist')}
-              style={styles.referralActionButton}
-            />
-            <ActionButton
-              title="Refer to Therapist"
-              onPress={() => openReferralModal('therapist')}
-              tone="ghost"
-              style={styles.referralActionButton}
-            />
-          </View>
-        </SectionCard>
-
         <SectionCard title="Referral List" subtitle="Saved referrals for this patient">
           {patient.referrals.length === 0 ? (
             <EmptyState
               title="No referrals yet"
-              subtitle="Create a referral when the patient needs specialist assessment or therapy support."
+              subtitle="No referral records are available for this patient."
             />
           ) : (
             patient.referrals.map((referral) => (
@@ -228,14 +129,6 @@ export default function ReferralsScreen({
           )}
         </SectionCard>
       </ScrollView>
-
-      <ReferralModal
-        visible={referralModalVisible}
-        patientName={patient.name}
-        initialReferralType={referralDraftType}
-        onClose={closeReferralModal}
-        onSubmit={submitNewReferral}
-      />
     </View>
   );
 }

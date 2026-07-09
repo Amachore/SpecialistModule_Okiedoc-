@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import ActionButton from '../components/ActionButton';
 import FormTextInput from '../components/FormTextInput';
@@ -7,8 +7,9 @@ import Header from '../components/Header';
 import SectionCard from '../components/SectionCard';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
-import { getMockAppointmentsResponse } from '../data/mockAppointments';
 import { sanitizeInput } from '../utils/validationUtils';
+
+const APPOINTMENT_STATUSES = new Set(['Pending', 'Approved', 'Completed', 'Cancelled']);
 
 function formatAppointmentDate(appointmentDate) {
   const parsedDate = new Date(appointmentDate);
@@ -39,23 +40,94 @@ function isTodayAppointment(appointmentDate) {
   );
 }
 
-function simulateAppointmentStatusPatch(appointmentId, nextStatus, payload = {}) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        endpoint: `/api/appointments/${appointmentId}/status`,
-        method: 'PATCH',
-        id: appointmentId,
-        status: nextStatus,
-        ...payload,
-      });
-    }, 280);
-  });
+function normalizeAppointmentStatus(status) {
+  const normalized = String(status || '').trim();
+  if (APPOINTMENT_STATUSES.has(normalized)) {
+    return normalized;
+  }
+  const fallback = normalized.charAt(0).toUpperCase() + normalized.slice(1).toLowerCase();
+  if (APPOINTMENT_STATUSES.has(fallback)) {
+    return fallback;
+  }
+  return 'Pending';
+}
+
+function normalizeAppointmentItem(appointmentItem, index) {
+  const patientDetails = appointmentItem.patientDetails || {};
+  const medicalHistory = Array.isArray(patientDetails.medicalHistory) ? patientDetails.medicalHistory : [];
+  const rawSpecialistNotes = appointmentItem.specialistNotes;
+  const specialistNotes =
+    typeof rawSpecialistNotes === 'string'
+      ? rawSpecialistNotes
+      : rawSpecialistNotes?.clinicalFindings ||
+        rawSpecialistNotes?.priorNotesReview ||
+        appointmentItem.reasonForConsultation ||
+        appointmentItem.reason ||
+        '';
+
+  return {
+    id: appointmentItem.id || appointmentItem.appointmentId || `appointment-${index}`,
+    status: normalizeAppointmentStatus(appointmentItem.status || appointmentItem.appointmentStatus),
+    appointmentDate:
+      appointmentItem.appointmentDate ||
+      appointmentItem.scheduledDate ||
+      appointmentItem.createdAt ||
+      appointmentItem.updatedAt ||
+      '',
+    specialtyCategory: appointmentItem.specialtyCategory || appointmentItem.department || 'General Medicine',
+    urgencyLevel: appointmentItem.urgencyLevel || appointmentItem.urgency || 'Normal',
+    referringDoctorName:
+      appointmentItem.referringDoctorName ||
+      appointmentItem.referringDoctor ||
+      appointmentItem.assignedSpecialist ||
+      'Referring Physician',
+    patientDetails: {
+      id: patientDetails.id || appointmentItem.patientId || appointmentItem.patient?.id || '',
+      name: patientDetails.name || appointmentItem.patientName || appointmentItem.patient?.name || 'Unknown Patient',
+      age: patientDetails.age ?? appointmentItem.patient?.age ?? null,
+      gender: patientDetails.gender || appointmentItem.patient?.gender || 'Not specified',
+      medicalHistory:
+        medicalHistory.length > 0
+          ? medicalHistory
+          : Array.isArray(appointmentItem.patient?.medicalHistory)
+            ? appointmentItem.patient.medicalHistory
+            : [],
+    },
+    specialistNotes,
+    refusalReason: appointmentItem.refusalReason || appointmentItem.rejectionNote || '',
+  };
+}
+
+function normalizeAppointmentFromReferral(referralItem, index) {
+  return normalizeAppointmentItem(
+    {
+      ...referralItem,
+      id: referralItem.appointmentId || referralItem.id,
+      status: referralItem.appointmentStatus || referralItem.consultationStatus || referralItem.status,
+      appointmentDate: referralItem.appointmentDate || referralItem.scheduledDate,
+      specialtyCategory: referralItem.specialtyCategory || referralItem.department || referralItem.referringDepartment,
+      urgencyLevel: referralItem.urgencyLevel || referralItem.urgency,
+      referringDoctorName: referralItem.referringDoctorName || referralItem.referringDoctor,
+      patientDetails: {
+        ...(referralItem.patientDetails || {}),
+        ...(referralItem.patient || {}),
+      },
+      specialistNotes:
+        referralItem.specialistNotes?.clinicalFindings ||
+        referralItem.reason ||
+        referralItem.referralNote ||
+        referralItem.reasonForConsultation ||
+        '',
+      refusalReason: referralItem.refusalReason || referralItem.rejectionNote || '',
+    },
+    index
+  );
 }
 
 export default function SpecialistDashboardScreen({
   specialist,
   appointments = [],
+  referralQueue = [],
   onOpenSchedule,
   onSpecialistAppointmentStatusChange,
 }) {
@@ -68,19 +140,24 @@ export default function SpecialistDashboardScreen({
   const [appointmentRejectError, setAppointmentRejectError] = useState('');
 
   useEffect(() => {
-    if (appointments.length > 0) {
-      setAppointmentItems(appointments);
+    if (Array.isArray(appointments) && appointments.length > 0) {
+      setAppointmentItems(appointments.map(normalizeAppointmentItem));
       return;
     }
 
-    setAppointmentItems(getMockAppointmentsResponse());
-  }, [appointments]);
+    if (Array.isArray(referralQueue) && referralQueue.length > 0) {
+      setAppointmentItems(referralQueue.map(normalizeAppointmentFromReferral));
+      return;
+    }
+
+    setAppointmentItems([]);
+  }, [appointments, referralQueue]);
 
   const appointmentPendingRequests = useMemo(
     () => appointmentItems.filter((appointmentItem) => appointmentItem.status === 'Pending').length,
     [appointmentItems]
   );
-  const appointmentAcceptedCases = useMemo(
+  const appointmentApprovedCases = useMemo(
     () => appointmentItems.filter((appointmentItem) => appointmentItem.status === 'Approved').length,
     [appointmentItems]
   );
@@ -108,7 +185,6 @@ export default function SpecialistDashboardScreen({
   const specialistAcceptAppointment = async (appointmentId) => {
     setAppointmentUpdatingId(appointmentId);
     try {
-      await simulateAppointmentStatusPatch(appointmentId, 'Approved');
       if (onSpecialistAppointmentStatusChange) {
         await onSpecialistAppointmentStatusChange(appointmentId, 'Approved');
       } else {
@@ -124,6 +200,8 @@ export default function SpecialistDashboardScreen({
           )
         );
       }
+    } catch (error) {
+      Alert.alert('Unable to accept appointment', error.message || 'Please try again.');
     } finally {
       setAppointmentUpdatingId(null);
     }
@@ -157,9 +235,6 @@ export default function SpecialistDashboardScreen({
 
     setAppointmentUpdatingId(appointmentRejectTargetId);
     try {
-      await simulateAppointmentStatusPatch(appointmentRejectTargetId, 'Cancelled', {
-        refusalReason: sanitizedReason.trim(),
-      });
       if (onSpecialistAppointmentStatusChange) {
         await onSpecialistAppointmentStatusChange(
           appointmentRejectTargetId,
@@ -181,6 +256,8 @@ export default function SpecialistDashboardScreen({
         );
       }
       specialistCloseRejectModal();
+    } catch (error) {
+      setAppointmentRejectError(error.message || 'Unable to reject appointment.');
     } finally {
       setAppointmentUpdatingId(null);
     }
@@ -201,7 +278,7 @@ export default function SpecialistDashboardScreen({
 
         <View style={styles.statGrid}>
           <StatCard label="Pending Requests" value={appointmentPendingRequests} tone="yellow" icon="time-outline" />
-          <StatCard label="Accepted Cases" value={appointmentAcceptedCases} tone="blue" icon="checkmark-done-outline" />
+          <StatCard label="Approved Cases" value={appointmentApprovedCases} tone="blue" icon="checkmark-done-outline" />
           <StatCard
             label="Today's Consultations"
             value={appointmentTodaysConsultations}
@@ -234,16 +311,22 @@ export default function SpecialistDashboardScreen({
         {specialistDashboardTab === 'inbox' ? (
           <SectionCard
             title="Incoming Specialist Appointment Requests"
-            subtitle="Source: data/mockAppointments.js with simulated API status transitions"
+            subtitle="Review and manage medical referral requests forwarded by General Physicians."
           >
             {appointmentInboxItems.map((appointmentItem) => {
               const appointmentIsPending = appointmentItem.status === 'Pending';
               const appointmentIsUpdating = appointmentUpdatingId === appointmentItem.id;
+              const patientName = appointmentItem.patientDetails?.name || 'Unknown Patient';
+              const patientAge = appointmentItem.patientDetails?.age;
+              const patientGender = appointmentItem.patientDetails?.gender || 'Not specified';
+              const patientMedicalHistory = Array.isArray(appointmentItem.patientDetails?.medicalHistory)
+                ? appointmentItem.patientDetails.medicalHistory
+                : [];
               return (
                 <View key={appointmentItem.id} style={styles.appointmentCard}>
                   <View style={styles.appointmentHeader}>
                     <View style={styles.appointmentHeaderText}>
-                      <Text style={styles.appointmentSubjectName}>{appointmentItem.patientDetails?.name}</Text>
+                      <Text style={styles.appointmentSubjectName}>{patientName}</Text>
                       <Text style={styles.appointmentMeta}>
                         {appointmentItem.specialtyCategory} · {appointmentItem.urgencyLevel}
                       </Text>
@@ -261,11 +344,11 @@ export default function SpecialistDashboardScreen({
                   </Text>
                   <Text style={styles.appointmentLine}>
                     <Text style={styles.appointmentLabel}>Patient Details: </Text>
-                    {appointmentItem.patientDetails?.age} yrs · {appointmentItem.patientDetails?.gender}
+                    {patientAge ?? 'N/A'} yrs · {patientGender}
                   </Text>
                   <Text style={styles.appointmentLine}>
                     <Text style={styles.appointmentLabel}>Medical History: </Text>
-                    {(appointmentItem.patientDetails?.medicalHistory || []).join(', ') || 'No documented history'}
+                    {patientMedicalHistory.join(', ') || 'No documented history'}
                   </Text>
                   <Text style={styles.appointmentNotes}>{appointmentItem.specialistNotes}</Text>
 
@@ -300,13 +383,6 @@ export default function SpecialistDashboardScreen({
           </SectionCard>
         ) : (
           <SectionCard title="Specialist Schedule Availability" subtitle="Current schedule readiness">
-            <View style={styles.scheduleSummary}>
-              <Text style={styles.scheduleSummaryLine}>
-                <Text style={styles.appointmentLabel}>Direct Bookings: </Text>
-                {specialistProfile.directBookingsEnabled ? 'Enabled' : 'Disabled'}
-              </Text>
-            </View>
-
             {specialistAvailability.map((availabilitySlot) => (
               <View key={availabilitySlot.id} style={styles.scheduleSlotRow}>
                 <Text style={styles.scheduleSlotDay}>{availabilitySlot.day}</Text>
@@ -479,14 +555,6 @@ const styles = StyleSheet.create({
   appointmentActionButton: {
     flex: 1,
   },
-  scheduleSummary: {
-    marginBottom: 8,
-  },
-  scheduleSummaryLine: {
-    color: '#334155',
-    fontSize: 13,
-    lineHeight: 18,
-  },
   scheduleSlotRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -563,4 +631,4 @@ const styles = StyleSheet.create({
   rejectModalButton: {
     flex: 1,
   },
-});
+});         

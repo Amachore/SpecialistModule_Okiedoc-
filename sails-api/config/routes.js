@@ -7,8 +7,6 @@ module.exports.routes = {
   'PATCH /api/specialist/profile': 'SpecialistController.updateSpecialist',
   'GET /api/specialist/referrals': 'SpecialistController.listReferrals',
   'GET /api/specialist/referrals/:id': 'SpecialistController.getReferral',
-  'POST /api/specialist/referrals/:id/accept': 'SpecialistController.acceptReferral',
-  'POST /api/specialist/referrals/:id/reject': 'SpecialistController.rejectReferral',
   'PATCH /api/specialist/referrals/:id/notes': 'SpecialistController.updateConsultationNotes',
   'PATCH /api/specialist/referrals/:id/results': 'SpecialistController.updateConsultationResults',
   'PATCH /api/specialist/referrals/:id/status': 'SpecialistController.updateConsultationStatus',

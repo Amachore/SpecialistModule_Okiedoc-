@@ -55,7 +55,7 @@ const idSchema = Joi.string().trim().max(100);
 const shortText = (max = 100) => Joi.string().trim().max(max);
 const optionalShortText = (max = 100) => shortText(max).allow('').optional();
 const statusSchema = Joi.string().valid('Waiting', 'In Consultation', 'Completed');
-const consultationRequestStatusSchema = Joi.string().valid('Pending', 'Approved', 'Rejected');
+const consultationRequestStatusSchema = Joi.string().valid('Pending', 'Approved', 'Cancelled');
 const billingStatusSchema = Joi.string().valid(
   'Overdue',
   'Pending',
@@ -333,7 +333,8 @@ const schemas = {
   specialistUpdateConsultationNotes: specialistNotesSchema,
   specialistUpdateConsultationResults: specialistResultsSchema,
   specialistUpdateConsultationStatus: Joi.object({
-    consultationStatus: Joi.string().valid('In Progress', 'Completed', 'Cancelled').required(),
+    consultationStatus: Joi.string().valid('Approved', 'Completed', 'Cancelled').required(),
+    rejectionNote: optionalShortText(500),
   }).unknown(false),
   specialistUpdateSchedule: specialistSchedulePatchSchema,
   billingAction: Joi.object({

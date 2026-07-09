@@ -2,9 +2,7 @@
  * OKIEDOC+ Specialist Module — Specialist Schedule Screen
  * Module Author: Lopez (Specialist Workflow)
  *
- * Allows specialists to manage their availability slots and toggle
- * the directBookingsEnabled setting, which controls whether patients
- * can book directly (in addition to referral-driven cases).
+ * Allows specialists to manage availability slots for inbound referrals.
  */
 
 import React, { useState } from 'react';
@@ -21,7 +19,6 @@ import {
 } from 'react-native';
 
 import ActionButton from '../components/ActionButton';
-import FormTextInput from '../components/FormTextInput';
 import Header from '../components/Header';
 import SectionCard from '../components/SectionCard';
 
@@ -90,9 +87,6 @@ export default function SpecialistScheduleScreen({ specialist, onUpdateSpecialis
   const [availability, setAvailability] = useState(
     specialist.availability || []
   );
-  const [directBookings, setDirectBookings] = useState(
-    specialist.directBookingsEnabled ?? true
-  );
   const [saved, setSaved] = useState(false);
 
   // Slot being edited
@@ -141,7 +135,6 @@ export default function SpecialistScheduleScreen({ specialist, onUpdateSpecialis
   const handleSaveSchedule = () => {
     onUpdateSpecialist({
       availability,
-      directBookingsEnabled: directBookings,
     });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
@@ -155,41 +148,8 @@ export default function SpecialistScheduleScreen({ specialist, onUpdateSpecialis
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.pageTitle}>Specialist Schedule</Text>
         <Text style={styles.pageSubtitle}>
-          Manage your availability and configure whether patients can book consultations directly.
+          Manage your availability for incoming specialist referrals.
         </Text>
-
-        {/* Direct Bookings Toggle */}
-        <SectionCard
-          title="Direct Bookings"
-          subtitle="Allow patients to book specialist consultations without a GP referral."
-        >
-          <View style={styles.toggleRow}>
-            <View style={styles.toggleInfo}>
-              <Text style={styles.toggleLabel}>
-                {directBookings ? 'Enabled' : 'Disabled'}
-              </Text>
-              <Text style={styles.toggleSubtext}>
-                {directBookings
-                  ? 'Patients may book your slots directly and via GP referrals.'
-                  : 'Accepting referral-driven cases only. Patients cannot book directly.'}
-              </Text>
-            </View>
-            <Switch
-              value={directBookings}
-              onValueChange={setDirectBookings}
-              trackColor={{ false: '#e2e8f0', true: '#bfdbfe' }}
-              thumbColor={directBookings ? '#2563eb' : '#94a3b8'}
-            />
-          </View>
-
-          {directBookings && (
-            <View style={styles.bookingActiveBanner}>
-              <Text style={styles.bookingActiveBannerText}>
-                ✓ Direct bookings are active. Your available slots will appear in the patient portal.
-              </Text>
-            </View>
-          )}
-        </SectionCard>
 
         {/* Availability Slots */}
         <SectionCard
@@ -341,39 +301,16 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     marginBottom: 18,
   },
-  // Direct Bookings
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
-  toggleInfo: {
-    flex: 1,
-  },
   toggleLabel: {
     color: '#0f172a',
     fontSize: 15,
     fontWeight: '800',
-  },
-  toggleSubtext: {
-    color: '#64748b',
-    fontSize: 12,
-    marginTop: 3,
-    lineHeight: 17,
-  },
-  bookingActiveBanner: {
-    backgroundColor: '#f0fdf4',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#bbf7d0',
-    padding: 10,
-    marginTop: 12,
-  },
-  bookingActiveBannerText: {
-    color: '#15803d',
-    fontSize: 13,
-    fontWeight: '600',
   },
   // Availability Slots
   emptySlots: {

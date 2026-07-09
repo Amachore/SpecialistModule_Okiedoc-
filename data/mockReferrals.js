@@ -4,454 +4,761 @@ function deepClone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-const cardiologyReferrals = [
-  {
-    id: 'cardio-ref-001',
-    referralNumber: 'CARD-REF-001',
-    status: 'Accepted',
-    urgency: 'Emergency',
-    department: 'Cardiology',
-    scheduledDate: todayIso,
-    scheduledTime: '8:30 AM',
-    acceptedAt: '8:10 AM',
-    consultationStatus: 'In Progress',
-    resultsPending: true,
-    referringDoctor: 'Dr. Nina Velasco',
-    referringDepartment: 'Internal Medicine',
-    referringFacility: 'OKIEDOC+ South Campus',
-    clinicalQuestion: 'Rule out unstable atrial flutter and recommend immediate rhythm management.',
-    reason:
-      'Severe palpitations with near-syncope, diaphoresis, and persistent irregular tachycardia. Referred for urgent rhythm assessment and advanced cardiology workup.',
-    referralNote:
-      'Initial ECG showed irregular narrow-complex tachycardia at 148 bpm. IV fluids started. Electrolytes sent. Patient remains symptomatic with exertional dizziness.',
-    rejectionNote: '',
-    specialistNotes: {
-      priorNotesReview: '',
-      advancedDiagnosis: '',
-      diagnosticPlan: '',
+const cardioReferral = {
+  id: 'cardio-ref-001',
+  appointmentId: 'appt-cardio-adv-001',
+  referralNumber: 'SP-REF-001',
+  queueNumber: 'SP-REF-001',
+  status: 'Approved',
+  urgency: 'Emergency',
+  department: 'Cardiology',
+  scheduledDate: todayIso,
+  scheduledTime: '9:00 AM',
+  acceptedAt: '08:50 AM',
+  consultationStatus: 'Approved',
+  resultsPending: true,
+  referringDoctor: 'Dr. Vaughn Uriel Balane',
+  referringDepartment: 'Cardiovascular Services',
+  referringFacility: 'OKIEDOC+ Heart Institute',
+  clinicalQuestion:
+    'Assess high-risk chest pain with abnormal ECG and determine if this represents acute coronary syndrome or arrhythmia-triggered ischemia.',
+  reason: 'Escalated chest pain with abnormal ECG from referring physician.',
+  referralNote:
+    'Patient reports intermittent crushing chest pain radiating to the left arm with lightheadedness on exertion. Referring ECG shows new T-wave inversion in V4-V6.',
+  rejectionNote: '',
+  specialistNotes: {
+    soap: {
+      subjective: '',
+      objective: '',
+      assessment: '',
+      plan: '',
     },
-    diagnosis: '',
-    recommendations: '',
-    referralFeedback: '',
-    supportingResults: [
-      {
-        id: 'sr-001',
-        title: '12-lead ECG',
-        summary: 'Irregular narrow-complex tachycardia, ventricular rate 148 bpm.',
-        status: 'Reviewed',
-      },
-      {
-        id: 'sr-002',
-        title: 'Troponin I',
-        summary: 'Within reference range; repeat level pending.',
-        status: 'Pending',
-      },
-      {
-        id: 'sr-003',
-        title: 'Electrolyte panel',
-        summary: 'Potassium 3.4 mmol/L, magnesium 1.7 mg/dL.',
-        status: 'Reviewed',
-      },
+    clinicalFindings:
+      'Escalated chest pain with abnormal ECG from referring physician. Needs urgent cardiology assessment for possible acute coronary syndrome versus ischemia-triggered arrhythmia.',
+    specializedAssessment: '',
+    treatmentPlan: '',
+    priorNotesReview:
+      'Referring physician documented chest pain episodes with exertional worsening and ECG changes requiring urgent specialist review.',
+    advancedDiagnosis: '',
+    diagnosticPlan: '',
+  },
+  diagnosis: '',
+  recommendations: '',
+  referralFeedback: '',
+  supportingResults: [
+    {
+      id: 'cardio-sr-001',
+      title: '12-lead ECG',
+      summary: 'New T-wave inversion in V4-V6 without ST elevation.',
+      status: 'Reviewed',
+    },
+    {
+      id: 'cardio-sr-002',
+      title: 'Initial troponin',
+      summary: 'Borderline elevation; repeat sample recommended.',
+      status: 'Pending',
+    },
+  ],
+  patient: {
+    id: 'patient-001',
+    name: 'Miguel Santos',
+    initials: 'MS',
+    age: 58,
+    gender: 'Male',
+    bloodType: 'A+',
+    contact: '+63 917 444 2201',
+    contactNumber: '+63 917 444 2201',
+    specialty: 'Cardiology',
+    consultationType: 'Video Consultation',
+    queueNumber: 'SP-REF-001',
+    triagedTime: '08:35 AM',
+    complaint: 'Escalated chest pain with abnormal ECG from referring physician.',
+    nurseNotes:
+      'Patient reports intermittent crushing chest pain radiating to the left arm since early morning. Referring ECG shows new T-wave inversion in V4-V6. Pain improved from 8/10 to 5/10 after rest. SpO2 stable on room air.',
+    allergies: ['Peanuts'],
+    medicalHistory: [
+      'Paroxysmal atrial fibrillation (2023)',
+      'Hypertension (2018)',
+      'Type 2 Diabetes Mellitus (2020)',
     ],
-    patient: {
-      id: 'cardio-patient-001',
-      name: 'Isabel Navarro',
-      initials: 'IN',
-      age: 57,
-      gender: 'Female',
-      bloodType: 'A+',
-      contact: '+63 917 204 1188',
-      complaint: 'Severe palpitations with presyncope',
-      allergies: ['Aspirin'],
-      medicalHistory: ['Hypertension (2017)', 'Hyperthyroidism (2024)'],
-      vitalSigns: {
-        bloodPressure: '96/64 mmHg',
-        heartRate: '148 bpm',
-        temperature: '36.8 C',
-        oxygenSaturation: '97%',
+    vitalSigns: {
+      bloodPressure: '146/92 mmHg',
+      heartRate: '104 bpm',
+      temperature: '36.9 C',
+      oxygenSaturation: '97%',
+    },
+    completeMedicalHistory: {
+      activeDiseases: ['Paroxysmal atrial fibrillation', 'Hypertension', 'Type 2 Diabetes Mellitus'],
+      allergies: ['Peanuts'],
+      pastDiseases:
+        'Paroxysmal atrial fibrillation diagnosed in 2023. Hypertension since 2018. Type 2 diabetes since 2020.',
+      familyHistory: 'Father had ischemic heart disease. Mother has hypertension.',
+      socialHistory: {
+        smoking: 'Former smoker',
+        drinking: 'Occasional',
+        lifestyleNotes:
+          'Retired sales manager. Walks 20 minutes most mornings but recently reports fatigue during exertion.',
       },
-      completeMedicalHistory: {
-        activeDiseases: ['Hypertension', 'Hyperthyroidism'],
-        allergies: ['Aspirin'],
-        pastDiseases:
-          'Hypertension diagnosed in 2017. Hyperthyroidism diagnosed in 2024 with intermittent medication non-adherence.',
-        familyHistory: 'Older sister with atrial fibrillation. Father had ischemic heart disease.',
-        socialHistory: {
-          smoking: 'Non-smoker',
-          drinking: 'Occasional',
-          lifestyleNotes: 'High work stress, irregular sleep, and frequent caffeinated drinks during late shifts.',
-        },
-        surgeries: 'Cholecystectomy in 2015.',
-        currentMedications: ['Losartan 50 mg - Once daily', 'Methimazole 5 mg - Once daily'],
-      },
-      consultationHistory: [
-        {
-          id: 'prior-cardio-001',
-          date: '2026-06-18',
-          doctor: 'Dr. Nina Velasco',
-          department: 'Internal Medicine',
-          diagnosis: 'Paroxysmal palpitations, likely supraventricular origin',
-          summary:
-            'Ordered ambulatory monitoring after intermittent symptomatic episodes. Patient advised to avoid stimulants and return if symptoms worsened.',
-        },
-        {
-          id: 'prior-cardio-002',
-          date: '2026-05-11',
-          doctor: 'Dr. Martin Yulo',
-          department: 'Emergency Medicine',
-          diagnosis: 'Symptomatic tachycardia, resolved spontaneously',
-          summary:
-            'Observed for six hours. No ischemic change on serial ECGs. Discharged with outpatient cardiology referral recommendation.',
-        },
+      surgeries: 'Electrical cardioversion in 2024 without complications.',
+      currentMedications: [
+        'Metoprolol 50 mg - Twice daily',
+        'Metformin 500 mg - Twice daily',
+        'Losartan 50 mg - Once daily',
+        'Atorvastatin 20 mg - Once nightly',
       ],
     },
-  },
-  {
-    id: 'cardio-ref-002',
-    referralNumber: 'CARD-REF-002',
-    status: 'Pending',
-    urgency: 'Urgent',
-    department: 'Cardiology',
-    scheduledDate: todayIso,
-    scheduledTime: '10:00 AM',
-    acceptedAt: '',
-    consultationStatus: 'Pending',
-    resultsPending: false,
-    referringDoctor: 'Dr. Lea Mendoza',
-    referringDepartment: 'Family Medicine',
-    referringFacility: 'Northview Primary Care',
-    clinicalQuestion: 'Evaluate worsening heart failure symptoms and optimize diuretic / imaging plan.',
-    reason:
-      'Progressive orthopnea, bilateral pedal edema, and elevated BNP despite oral diuretics. Requesting specialist review for probable decompensated heart failure.',
-    referralNote:
-      'Chest radiograph shows mild pulmonary vascular congestion. Patient gains 3 kg over two weeks and now sleeps on three pillows.',
-    rejectionNote: '',
-    specialistNotes: {
-      priorNotesReview: '',
-      advancedDiagnosis: '',
-      diagnosticPlan: '',
-    },
-    diagnosis: '',
-    recommendations: '',
-    referralFeedback: '',
-    supportingResults: [
+    consultationHistory: [
       {
-        id: 'sr-004',
-        title: 'BNP',
-        summary: '1,180 pg/mL, markedly elevated.',
-        status: 'Reviewed',
+        id: 'hist-cardio-001',
+        date: '2026-06-11',
+        doctor: 'Dr. Vaughn Uriel Balane',
+        department: 'Cardiovascular Services',
+        diagnosis: 'Paroxysmal atrial fibrillation with exertional chest discomfort',
+        summary:
+          'Adjusted beta-blocker dosing and advised urgent return if chest pain, dizziness, or prolonged palpitations recurred.',
       },
       {
-        id: 'sr-005',
-        title: 'Chest radiograph',
-        summary: 'Mild cardiomegaly with pulmonary vascular congestion.',
-        status: 'Reviewed',
-      },
-      {
-        id: 'sr-006',
-        title: '2D Echo request',
-        summary: 'Requested by referrer; not yet scheduled.',
-        status: 'Pending',
+        id: 'hist-cardio-002',
+        date: '2026-03-22',
+        doctor: 'Dr. Ramon Lee',
+        department: 'Cardiology',
+        diagnosis: 'Hypertension and diabetes follow-up',
+        summary:
+          'Blood pressure remained above target. Reinforced low-salt diet, medication adherence, and home monitoring.',
       },
     ],
-    patient: {
-      id: 'cardio-patient-002',
-      name: 'Rogelio Fernandez',
-      initials: 'RF',
-      age: 68,
-      gender: 'Male',
-      bloodType: 'O+',
-      contact: '+63 918 602 4511',
-      complaint: 'Shortness of breath, swelling, and sleeping difficulty',
-      allergies: ['Sulfa drugs'],
-      medicalHistory: ['Coronary artery disease (2020)', 'Type 2 Diabetes (2018)', 'CKD stage 3'],
-      vitalSigns: {
-        bloodPressure: '154/92 mmHg',
-        heartRate: '106 bpm',
-        temperature: '36.7 C',
-        oxygenSaturation: '94%',
+    soapNotes: {
+      subjective: '',
+      objective: '',
+      assessment: '',
+      plan: '',
+    },
+    prescriptions: [],
+    labRequests: [],
+    medicalCertificates: [],
+    messages: [
+      {
+        id: 'm-cardio-1',
+        type: 'system',
+        text: 'Started consultation with Miguel Santos',
+        time: '08:50 AM',
       },
-      completeMedicalHistory: {
-        activeDiseases: ['Coronary artery disease', 'Type 2 Diabetes', 'CKD stage 3'],
-        allergies: ['Sulfa drugs'],
-        pastDiseases:
-          'Known ischemic cardiomyopathy with prior NSTEMI in 2020. Diabetes diagnosed in 2018. CKD stage 3 noted in 2025.',
-        familyHistory: 'Mother had heart failure. Brother has diabetes and hypertension.',
-        socialHistory: {
-          smoking: 'Former smoker',
-          drinking: 'None',
-          lifestyleNotes: 'Retired seafarer. Reports reduced exercise tolerance and poor sodium restriction.',
-        },
-        surgeries: 'PCI with stent placement in 2020.',
-        currentMedications: [
-          'Furosemide 40 mg - Once daily',
-          'Bisoprolol 5 mg - Once daily',
-          'Aspirin substitute pending allergy history review',
-        ],
+      {
+        id: 'm-cardio-2',
+        type: 'patient',
+        text: 'Good morning, doctor. The chest pain comes and goes and feels heavier when I walk.',
+        time: '08:51 AM',
       },
-      consultationHistory: [
-        {
-          id: 'prior-cardio-003',
-          date: '2026-06-21',
-          doctor: 'Dr. Lea Mendoza',
-          department: 'Family Medicine',
-          diagnosis: 'Fluid overload, probable chronic heart failure exacerbation',
-          summary:
-            'Increased oral diuretic temporarily and advised urgent cardiology referral after persistent dyspnea and edema.',
-        },
+      {
+        id: 'm-cardio-3',
+        type: 'doctor',
+        text: 'Good morning, Miguel. I am reviewing your ECG and triage notes now. Please tell me if the pain is worsening or if you feel dizzy.',
+        time: '08:52 AM',
+      },
+    ],
+    requestDecisionNote: 'Approved for active specialist consultation.',
+    consultationRequestStatus: 'Approved',
+  },
+};
+
+const pulmoReferral = {
+  id: 'pulmo-ref-001',
+  appointmentId: 'appt-pulmo-adv-001',
+  referralNumber: 'SP-REF-004',
+  queueNumber: 'SP-REF-004',
+  status: 'Pending',
+  urgency: 'Urgent',
+  department: 'Pulmonology',
+  scheduledDate: todayIso,
+  scheduledTime: '1:15 PM',
+  acceptedAt: '',
+  consultationStatus: 'Pending',
+  resultsPending: true,
+  referringDoctor: 'Dr. Roberto Fernandez',
+  referringDepartment: 'Internal Medicine',
+  referringFacility: 'OKIEDOC+ Central Clinic',
+  clinicalQuestion:
+    'Evaluate persistent cough with dyspnea on exertion and abnormal chest imaging to rule out interstitial lung disease or malignancy.',
+  reason: 'Persistent dry cough for 3 months with progressive dyspnea and concerning chest X-ray findings.',
+  referralNote:
+    'Patient reports dry, non-productive cough worsening over 3 months with dyspnea on exertion. Recent chest X-ray shows subtle bilateral interstitial opacities. No fever or hemoptysis. History of occupational exposure to construction dust.',
+  rejectionNote: '',
+  specialistNotes: {
+    soap: {
+      subjective: '',
+      objective: '',
+      assessment: '',
+      plan: '',
+    },
+    clinicalFindings:
+      'Persistent dry cough with dyspnea on exertion and abnormal chest imaging findings suggestive of possible interstitial lung process.',
+    specializedAssessment: '',
+    treatmentPlan: '',
+    priorNotesReview:
+      'Internal medicine workup included chest X-ray with bilateral interstitial opacities and normal CBC. Patient reports occupational construction exposure history.',
+    advancedDiagnosis: '',
+    diagnosticPlan: '',
+  },
+  diagnosis: '',
+  recommendations: '',
+  referralFeedback: '',
+  supportingResults: [
+    {
+      id: 'pulmo-sr-001',
+      title: 'Chest X-ray (PA and lateral)',
+      summary: 'Bilateral interstitial opacities with basilar predominance, no consolidation or pleural effusion.',
+      status: 'Reviewed',
+    },
+    {
+      id: 'pulmo-sr-002',
+      title: 'Complete Blood Count',
+      summary: 'Normal WBC, hemoglobin, and hematocrit. No anemia or leukocytosis.',
+      status: 'Reviewed',
+    },
+  ],
+  patient: {
+    id: 'patient-005',
+    name: 'Maria Garcia',
+    initials: 'MG',
+    age: 52,
+    gender: 'Female',
+    bloodType: 'B+',
+    contact: '+63 919 555 8834',
+    contactNumber: '+63 919 555 8834',
+    specialty: 'Pulmonology',
+    consultationType: 'Video Consultation',
+    queueNumber: 'SP-REF-004',
+    triagedTime: '12:55 PM',
+    complaint: 'Persistent dry cough with progressive dyspnea on exertion for 3 months.',
+    nurseNotes:
+      'Patient reports non-productive cough for 3 months, worsening dyspnea on exertion. No fever, hemoptysis, or night sweats. Occupational history includes 15 years in construction with dust exposure. SpO2 96% at rest, drops to 93% on exertion. Vital signs otherwise stable.',
+    allergies: ['Dust mites', 'Penicillin'],
+    medicalHistory: [
+      'Hypertension (2015)',
+      'Hyperlipidemia (2018)',
+      'Occupational exposure history',
+    ],
+    vitalSigns: {
+      bloodPressure: '138/85 mmHg',
+      heartRate: '78 bpm',
+      temperature: '36.7 C',
+      oxygenSaturation: '96%',
+    },
+    completeMedicalHistory: {
+      activeDiseases: ['Hypertension', 'Hyperlipidemia'],
+      allergies: ['Dust mites', 'Penicillin'],
+      pastDiseases:
+        'Hypertension diagnosed 2015. Hyperlipidemia since 2018. No prior pulmonary disease.',
+      familyHistory: 'Father had chronic bronchitis. Mother has asthma.',
+      socialHistory: {
+        smoking: 'Non-smoker, never smoked',
+        drinking: 'Moderate, weekends only',
+        lifestyleNotes: '15 years construction work with dust exposure. Lives in urban area. Exercises twice weekly.',
+      },
+      surgeries: 'No previous surgeries.',
+      currentMedications: [
+        'Amlodipine 5 mg - Once daily',
+        'Simvastatin 20 mg - Once nightly',
+        'Aspirin 81 mg - Once daily',
       ],
     },
-  },
-  {
-    id: 'cardio-ref-003',
-    referralNumber: 'CARD-REF-003',
-    status: 'Accepted',
-    urgency: 'Urgent',
-    department: 'Cardiology',
-    scheduledDate: todayIso,
-    scheduledTime: '1:00 PM',
-    acceptedAt: '11:30 AM',
-    consultationStatus: 'Completed',
-    completedAt: '2:15 PM',
-    resultsPending: false,
-    referringDoctor: 'Dr. Carla Yuson',
-    referringDepartment: 'Emergency Medicine',
-    referringFacility: 'OKIEDOC+ Main ER',
-    clinicalQuestion: 'Assess syncope with suspected severe aortic stenosis and advise definitive disposition.',
-    reason:
-      'Syncope during exertion with systolic murmur and markedly reduced valve area on bedside echo. Referral accepted for definitive specialist assessment and return plan.',
-    referralNote:
-      'Bedside echo suggests severe calcific aortic stenosis. Patient stabilized in ER and referred for specialist management planning.',
-    rejectionNote: '',
-    specialistNotes: {
-      priorNotesReview:
-        'Reviewed ED note, bedside echo, and previous internal medicine follow-up documenting progressive exertional dizziness over six months.',
-      advancedDiagnosis:
-        'Clinical picture is consistent with symptomatic severe aortic stenosis with high risk for recurrent syncope.',
-      diagnosticPlan:
-        'Formal echocardiography confirmed severe stenosis. Coordinated admission advice and cardiothoracic surgery evaluation.',
-    },
-    diagnosis: 'Symptomatic severe aortic stenosis with exertional syncope',
-    recommendations:
-      'Admit for expedited valve intervention workup, telemetry monitoring, preload optimization, and cardiothoracic surgery referral.',
-    referralFeedback:
-      'Patient requires admission-level care and structural heart evaluation. Please avoid discharge and maintain telemetry while transfer arrangements proceed.',
-    supportingResults: [
+    consultationHistory: [
       {
-        id: 'sr-007',
-        title: 'Formal echocardiogram',
-        summary: 'Valve area 0.8 cm2, mean gradient 46 mmHg, preserved EF.',
-        status: 'Reviewed',
+        id: 'hist-pulmo-001',
+        date: '2026-06-15',
+        doctor: 'Dr. Roberto Fernandez',
+        department: 'Internal Medicine',
+        diagnosis: 'Persistent cough with abnormal chest imaging',
+        summary:
+          'Evaluated for chronic cough and dyspnea. Chest X-ray ordered showing interstitial opacities. Referred for pulmonology consultation to rule out occupational or interstitial lung disease.',
       },
       {
-        id: 'sr-008',
-        title: 'Serial troponins',
-        summary: 'Negative.',
-        status: 'Reviewed',
+        id: 'hist-pulmo-002',
+        date: '2026-03-10',
+        doctor: 'Dr. Patricia Reyes',
+        department: 'General Practice',
+        diagnosis: 'Hypertension and lipid management follow-up',
+        summary:
+          'Blood pressure controlled on current regimen. Cholesterol within target range. Advised weight reduction and exercise.',
       },
     ],
-    patient: {
-      id: 'cardio-patient-003',
-      name: 'Marta de Guzman',
-      initials: 'MG',
-      age: 73,
-      gender: 'Female',
-      bloodType: 'B+',
-      contact: '+63 919 413 8856',
-      complaint: 'Syncope while walking uphill',
-      allergies: [],
-      medicalHistory: ['Hypertension (2014)', 'Dyslipidemia (2019)'],
-      vitalSigns: {
-        bloodPressure: '110/70 mmHg',
-        heartRate: '84 bpm',
-        temperature: '36.5 C',
-        oxygenSaturation: '98%',
-      },
-      completeMedicalHistory: {
-        activeDiseases: ['Hypertension', 'Dyslipidemia'],
-        allergies: [],
-        pastDiseases: 'Progressive exertional dizziness documented since early 2026.',
-        familyHistory: 'No early sudden cardiac death reported.',
-        socialHistory: {
-          smoking: 'Non-smoker',
-          drinking: 'Rare',
-          lifestyleNotes: 'Lives with daughter. Previously independent in daily activities.',
-        },
-        surgeries: 'No previous surgeries.',
-        currentMedications: ['Amlodipine 5 mg - Once daily', 'Rosuvastatin 10 mg - Once nightly'],
-      },
-      consultationHistory: [
-        {
-          id: 'prior-cardio-004',
-          date: '2026-06-09',
-          doctor: 'Dr. Carla Yuson',
-          department: 'Emergency Medicine',
-          diagnosis: 'Exertional presyncope',
-          summary:
-            'Observed and discharged with outpatient imaging request before recurrence prompted urgent referral.',
-        },
-      ],
+    soapNotes: {
+      subjective: '',
+      objective: '',
+      assessment: '',
+      plan: '',
     },
-  },
-  {
-    id: 'cardio-ref-004',
-    referralNumber: 'CARD-REF-004',
-    status: 'Pending',
-    urgency: 'Normal',
-    department: 'Cardiology',
-    scheduledDate: todayIso,
-    scheduledTime: '3:30 PM',
-    acceptedAt: '',
-    consultationStatus: 'Pending',
-    resultsPending: false,
-    referringDoctor: 'Dr. Hazel Tan',
-    referringDepartment: 'Internal Medicine',
-    referringFacility: 'Lakeside Medical Center',
-    clinicalQuestion: 'Review persistent exertional chest heaviness in a patient with high coronary calcium score.',
-    reason:
-      'Patient with diabetes and longstanding dyslipidemia continues to report exertional chest heaviness despite initial anti-anginal therapy. Specialist review requested for ischemia workup planning.',
-    referralNote:
-      'Resting ECG is non-diagnostic. Coronary calcium score is markedly elevated. Functional testing has not yet been arranged.',
-    rejectionNote: '',
-    specialistNotes: {
-      priorNotesReview: '',
-      advancedDiagnosis: '',
-      diagnosticPlan: '',
-    },
-    diagnosis: '',
-    recommendations: '',
-    referralFeedback: '',
-    supportingResults: [
+    prescriptions: [],
+    labRequests: [],
+    medicalCertificates: [],
+    messages: [
       {
-        id: 'sr-009',
-        title: 'Coronary calcium score',
-        summary: 'Agatston score 612.',
-        status: 'Reviewed',
+        id: 'm-pulmo-1',
+        type: 'system',
+        text: 'Started consultation with Maria Garcia',
+        time: '1:15 PM',
       },
       {
-        id: 'sr-010',
-        title: 'Stress imaging request',
-        summary: 'Pending scheduling.',
-        status: 'Pending',
+        id: 'm-pulmo-2',
+        type: 'patient',
+        text: 'Doctor, the cough has been bothering me for months. It gets worse when I climb stairs.',
+        time: '1:16 PM',
+      },
+      {
+        id: 'm-pulmo-3',
+        type: 'doctor',
+        text: 'I see from your referral that the chest X-ray shows some concerning findings. Let me review your complete history and discuss next steps for diagnosis.',
+        time: '1:17 PM',
       },
     ],
-    patient: {
-      id: 'cardio-patient-004',
-      name: 'Victor Pablo',
-      initials: 'VP',
-      age: 61,
-      gender: 'Male',
-      bloodType: 'AB+',
-      contact: '+63 917 512 7714',
-      complaint: 'Chest heaviness on exertion',
-      allergies: ['Clopidogrel'],
-      medicalHistory: ['Type 2 Diabetes (2016)', 'Dyslipidemia (2018)'],
-      vitalSigns: {
-        bloodPressure: '138/88 mmHg',
-        heartRate: '78 bpm',
-        temperature: '36.6 C',
-        oxygenSaturation: '98%',
-      },
-      completeMedicalHistory: {
-        activeDiseases: ['Type 2 Diabetes', 'Dyslipidemia'],
-        allergies: ['Clopidogrel'],
-        pastDiseases: 'Progressive effort intolerance reported over four months.',
-        familyHistory: 'Father had coronary bypass surgery at age 63.',
-        socialHistory: {
-          smoking: 'Former smoker',
-          drinking: 'Occasional',
-          lifestyleNotes: 'Sedentary office work and inconsistent diet control.',
-        },
-        surgeries: 'No previous surgeries.',
-        currentMedications: ['Metformin 1000 mg - Twice daily', 'Rosuvastatin 20 mg - Once nightly'],
-      },
-      consultationHistory: [
-        {
-          id: 'prior-cardio-005',
-          date: '2026-06-24',
-          doctor: 'Dr. Hazel Tan',
-          department: 'Internal Medicine',
-          diagnosis: 'Stable angina, for cardiology workup',
-          summary:
-            'Started initial anti-anginal therapy and referred for specialist-directed ischemia stratification.',
-        },
-      ],
-    },
+    requestDecisionNote: 'Awaiting specialist review for pulmonary assessment.',
+    consultationRequestStatus: 'Pending',
   },
-  {
-    id: 'cardio-ref-005',
-    referralNumber: 'CARD-REF-005',
-    status: 'Rejected',
-    urgency: 'Normal',
-    department: 'Cardiology',
-    scheduledDate: todayIso,
-    scheduledTime: '4:30 PM',
-    acceptedAt: '',
-    consultationStatus: 'Cancelled',
-    resultsPending: false,
-    referringDoctor: 'Dr. Paolo Neri',
-    referringDepartment: 'Family Medicine',
-    referringFacility: 'Barangay Telehealth Hub',
-    clinicalQuestion: 'Review asymptomatic isolated sinus bradycardia.',
-    reason:
-      'Referral sent for resting heart rate of 56 bpm without symptoms or structural disease documentation.',
-    referralNote:
-      'Patient remains asymptomatic with normal blood pressure and no exertional intolerance. Referral appears to require further primary care workup first.',
-    rejectionNote:
-      'Returned to referrer: asymptomatic sinus bradycardia without syncope, chest pain, or structural heart findings can continue primary care monitoring first. Please repeat ECG and review medication contributors before re-referral if symptoms emerge.',
-    specialistNotes: {
-      priorNotesReview: '',
-      advancedDiagnosis: '',
-      diagnosticPlan: '',
+};
+
+const dermaReferral = {
+  id: 'derma-ref-001',
+  appointmentId: 'appt-derma-adv-001',
+  referralNumber: 'SP-REF-002',
+  queueNumber: 'SP-REF-002',
+  status: 'Pending',
+  urgency: 'Urgent',
+  department: 'Cardiology',
+  scheduledDate: todayIso,
+  scheduledTime: '11:30 AM',
+  acceptedAt: '',
+  consultationStatus: 'Pending',
+  resultsPending: true,
+  referringDoctor: 'Dr. Vaughn Uriel Balane',
+  referringDepartment: 'Cardiovascular Services',
+  referringFacility: 'OKIEDOC+ Heart Institute',
+  clinicalQuestion:
+    'Cardiology specialist evaluation for palpitations and exertional dyspnea.',
+  reason: 'Chest discomfort with palpitations requiring cardiology specialist evaluation.',
+  referralNote:
+    'Patient reports chest discomfort associated with palpitations and shortness of breath on exertion. Referred for cardiology specialist consultation to assess cardiac risk.',
+  rejectionNote: '',
+  specialistNotes: {
+    soap: {
+      subjective: '',
+      objective: '',
+      assessment: '',
+      plan: '',
     },
-    diagnosis: '',
-    recommendations: '',
-    referralFeedback: '',
-    supportingResults: [
+    clinicalFindings:
+      'Chest discomfort and palpitations requiring cardiology assessment. Rule out cardiac etiology.',
+    specializedAssessment: '',
+    treatmentPlan: '',
+    priorNotesReview:
+      'Patient with hypertension and family history of cardiac disease. Initial vital signs stable.',
+    advancedDiagnosis: '',
+    diagnosticPlan: '',
+  },
+  diagnosis: '',
+  recommendations: '',
+  referralFeedback: '',
+  supportingResults: [
+    {
+      id: 'cardio-sr-001',
+      title: 'ECG Assessment',
+      summary: 'Initial ECG reviewed for baseline cardiac rhythm and ischemic changes.',
+      status: 'Reviewed',
+    },
+  ],
+  patient: {
+    id: 'patient-002',
+    name: 'Angela Cruz',
+    initials: 'AC',
+    age: 31,
+    gender: 'Female',
+    bloodType: 'O+',
+    contact: '+63 918 220 5577',
+    contactNumber: '+63 918 220 5577',
+    specialty: 'Cardiology',
+    consultationType: 'In-Person Consultation',
+    queueNumber: 'SP-REF-002',
+    triagedTime: '11:05 AM',
+    complaint:
+      'Chest discomfort with palpitations and exertional dyspnea.',
+    nurseNotes:
+      'Patient reports chest discomfort associated with palpitations and shortness of breath on exertion. Vital signs stable. Initial cardiac workup recommended.',
+    allergies: ['Shellfish', 'Sulfonamide antibiotics'],
+    medicalHistory: [
+      'Hypertension (2022)',
+      'Anxiety disorder',
+      'Family history of cardiac disease',
+    ],
+    vitalSigns: {
+      bloodPressure: '128/80 mmHg',
+      heartRate: '88 bpm',
+      temperature: '36.8 C',
+      oxygenSaturation: '98%',
+    },
+    completeMedicalHistory: {
+      activeDiseases: ['Hypertension', 'Anxiety disorder'],
+      allergies: ['Shellfish', 'Sulfonamide antibiotics'],
+      pastDiseases: 'Hypertension diagnosed in 2022. Anxiety managed with medication.',
+      familyHistory: 'Father had myocardial infarction at age 55. Mother has hypertension.',
+      socialHistory: {
+        smoking: 'Non-smoker',
+        drinking: 'Rare',
+        lifestyleNotes: 'Works in moderate-stress environment. Exercises twice weekly.',
+      },
+      surgeries: 'No previous surgeries reported.',
+      currentMedications: ['Lisinopril 10 mg - Once daily', 'Sertraline 50 mg - Once daily'],
+    },
+    consultationHistory: [
       {
-        id: 'sr-011',
-        title: 'Resting ECG',
-        summary: 'Sinus bradycardia at 56 bpm; no acute ischemic change.',
-        status: 'Reviewed',
+        id: 'hist-cardio-001',
+        date: '2026-06-20',
+        doctor: 'Dr. Vaughn Uriel Balane',
+        department: 'Cardiovascular Services',
+        diagnosis: 'Palpitations with exertional dyspnea - Cardiology evaluation',
+        summary:
+          'Initial cardiac assessment. ECG and troponin reviewed. Referred for cardiology specialist consultation for risk stratification.',
       },
     ],
-    patient: {
-      id: 'cardio-patient-005',
-      name: 'Lucia Ramos',
-      initials: 'LR',
-      age: 32,
-      gender: 'Female',
-      bloodType: 'O-',
-      contact: '+63 917 288 1940',
-      complaint: 'Incidental low heart rate on annual exam',
-      allergies: [],
-      medicalHistory: [],
-      vitalSigns: {
-        bloodPressure: '112/72 mmHg',
-        heartRate: '56 bpm',
-        temperature: '36.4 C',
-        oxygenSaturation: '99%',
-      },
-      completeMedicalHistory: {
-        activeDiseases: [],
-        allergies: [],
-        pastDiseases: 'No significant past medical history.',
-        familyHistory: 'No known premature cardiac disease.',
-        socialHistory: {
-          smoking: 'Non-smoker',
-          drinking: 'None',
-          lifestyleNotes: 'Recreational runner with good exercise tolerance.',
-        },
-        surgeries: 'No previous surgeries.',
-        currentMedications: [],
-      },
-      consultationHistory: [],
+    soapNotes: {
+      subjective: '',
+      objective: '',
+      assessment: '',
+      plan: '',
     },
+    prescriptions: [],
+    labRequests: [],
+    medicalCertificates: [],
+    messages: [
+      {
+        id: 'm-cardio-1',
+        type: 'system',
+        text: 'Started consultation with Angela Cruz',
+        time: '11:20 AM',
+      },
+      {
+        id: 'm-cardio-2',
+        type: 'patient',
+        text: 'Doctor, I have been experiencing chest discomfort when I climb stairs or walk fast.',
+        time: '11:21 AM',
+      },
+      {
+        id: 'm-cardio-3',
+        type: 'doctor',
+        text: 'I see from your referral that we need to evaluate your cardiac risk. Let me review your ECG and current medications.',
+        time: '11:22 AM',
+      },
+    ],
+    requestDecisionNote: 'Approved for cardiology specialist consultation.',
+    consultationRequestStatus: 'Pending',
   },
-];
+};
+
+const pediaReferral = {
+  id: 'pedia-ref-001',
+  appointmentId: 'appt-pedia-adv-001',
+  referralNumber: 'SP-REF-003',
+  queueNumber: 'SP-REF-003',
+  status: 'Completed',
+  urgency: 'Urgent',
+  department: 'Cardiology',
+  scheduledDate: todayIso,
+  scheduledTime: '8:45 AM',
+  acceptedAt: '08:45 AM',
+  consultationStatus: 'Completed',
+  completedAt: '09:15 AM',
+  resultsPending: false,
+  referringDoctor: 'Dr. Vaughn Uriel Balane',
+  referringDepartment: 'Cardiovascular Services',
+  referringFacility: 'OKIEDOC+ Heart Institute',
+  clinicalQuestion:
+    'Pediatric cardiac evaluation for palpitations and exertional dyspnea.',
+  reason:
+    'Pediatric cardiac evaluation for palpitations with exertional dyspnea and family history of congenital heart disease.',
+  referralNote:
+    'Patient reports palpitations during sports activities. Mother concerned about child tiring easily compared to peers. Referred for pediatric cardiology specialist evaluation.',
+  rejectionNote: '',
+  specialistNotes: {
+    soap: {
+      subjective:
+        'Patient reports palpitations noticed during sports activities. Mother concerned about child tiring easily.',
+      objective:
+        'Vital signs within normal limits for age. Regular heart rate and rhythm on auscultation. No murmurs appreciated.',
+      assessment:
+        'Pediatric patient with exertional palpitations requiring cardiology evaluation',
+      plan:
+        'ECG and echocardiography recommended. Cardiac specialist consultation for definitive diagnosis.',
+    },
+    clinicalFindings:
+      'Pediatric patient with exertional palpitations and family history of cardiac disease requiring cardiology specialist evaluation.',
+    specializedAssessment:
+      'Pediatric cardiac assessment completed. Further testing recommended.',
+    treatmentPlan:
+      'ECG and echocardiography ordered. Follow-up with cardiac specialist.',
+    priorNotesReview:
+      'Family history of congenital heart disease noted. Patient currently limited in sports by dyspnea on exertion.',
+    advancedDiagnosis:
+      'Pediatric cardiac evaluation in progress.',
+    diagnosticPlan:
+      'Complete ECG and echocardiography. Holter monitoring if indicated based on initial results.',
+  },
+  diagnosis:
+    'Pediatric cardiac evaluation for palpitations.',
+  recommendations:
+    'ECG and echocardiography. Follow-up with cardiology specialist. Activity modification pending cardiac clearance.',
+  referralFeedback:
+    'Pediatric cardiology consultation completed. Specialist to follow up with family regarding cardiac testing results.',
+  supportingResults: [
+    {
+      id: 'pedia-sr-001',
+      title: 'ECG Assessment',
+      summary: 'Age-appropriate ECG obtained for baseline rhythm analysis.',
+      status: 'Reviewed',
+    },
+  ],
+  patient: {
+    id: 'patient-003',
+    name: 'Noah Reyes',
+    initials: 'NR',
+    age: 9,
+    gender: 'Male',
+    bloodType: 'B+',
+    contact: '+63 919 338 1044',
+    contactNumber: '+63 919 338 1044',
+    specialty: 'Cardiology',
+    consultationType: 'Chat Consultation',
+    queueNumber: 'SP-REF-003',
+    triagedTime: '08:20 AM',
+    complaint:
+      'Pediatric cardiac evaluation for palpitations and exertional dyspnea.',
+    nurseNotes:
+      'Patient reports palpitations and occasional shortness of breath during physical activity. Mother notes child tires easily compared to peers. No chest pain or syncope. Vital signs within normal limits for age.',
+    allergies: ['Penicillin', 'Latex'],
+    medicalHistory: [
+      'Family history of congenital heart disease',
+      'Exertional palpitations',
+      'Growth monitoring follow-up',
+    ],
+    vitalSigns: {
+      bloodPressure: '112/68 mmHg',
+      heartRate: '92 bpm',
+      temperature: '36.8 C',
+      oxygenSaturation: '98%',
+    },
+    completeMedicalHistory: {
+      activeDiseases: ['Exertional palpitations'],
+      allergies: ['Penicillin', 'Latex'],
+      pastDiseases: 'No significant past medical history. Family history of congenital heart disease.',
+      familyHistory: 'Paternal uncle with bicuspid aortic valve. Maternal grandmother with rheumatic heart disease.',
+      socialHistory: {
+        smoking: 'N/A',
+        drinking: 'N/A',
+        lifestyleNotes: 'School-age child; active in school sports but limited by dyspnea on exertion.',
+      },
+      surgeries: 'No previous surgeries reported.',
+      currentMedications: [],
+    },
+    consultationHistory: [
+      {
+        id: 'hist-cardio-001',
+        date: '2026-07-01',
+        doctor: 'Dr. Vaughn Uriel Balane',
+        department: 'Cardiovascular Services',
+        diagnosis: 'Pediatric cardiac evaluation for palpitations',
+        summary:
+          'Initial assessment of palpitations and exertional dyspnea. Referred for pediatric cardiology evaluation to rule out structural or arrhythmogenic causes.',
+      },
+    ],
+    soapNotes: {
+      subjective:
+        'Patient reports palpitations noticed during sports activities. Mother concerned about child tiring easily.',
+      objective:
+        'Vital signs within normal limits for age. Regular heart rate and rhythm on auscultation. No murmurs appreciated.',
+      assessment:
+        'Pediatric patient with exertional palpitations requiring cardiology evaluation',
+      plan:
+        'ECG and echocardiography recommended. Cardiac specialist consultation for definitive diagnosis.',
+    },
+    prescriptions: [],
+    labRequests: [],
+    medicalCertificates: [],
+    messages: [
+      {
+        id: 'm-cardio-1',
+        type: 'system',
+        text: 'Consultation with Noah Reyes was completed',
+        time: '09:15 AM',
+      },
+      {
+        id: 'm-cardio-2',
+        type: 'patient',
+        text: 'My heart feels like it is racing sometimes when I run at school.',
+        time: '08:47 AM',
+      },
+      {
+        id: 'm-cardio-3',
+        type: 'doctor',
+        text: 'Thank you for that information. We will perform some heart tests to make sure everything is working properly.',
+        time: '08:49 AM',
+      },
+    ],
+    requestDecisionNote:
+      'Consultation completed. Cardiology specialist follow-up recommended.',
+    consultationRequestStatus: 'Completed',
+  },
+};
+
+const neuroReferral = {
+  id: 'cardio-ref-004',
+  appointmentId: 'appt-cardio-adv-004',
+  referralNumber: 'SP-REF-004',
+  queueNumber: 'SP-REF-004',
+  status: 'Approved',
+  urgency: 'Urgent',
+  department: 'Cardiology',
+  scheduledDate: todayIso,
+  scheduledTime: '2:00 PM',
+  acceptedAt: '01:50 PM',
+  consultationStatus: 'Approved',
+  resultsPending: true,
+  referringDoctor: 'Dr. Vaughn Uriel Balane',
+  referringDepartment: 'Cardiovascular Services',
+  referringFacility: 'OKIEDOC+ Heart Institute',
+  clinicalQuestion:
+    'Cardiology specialist evaluation for palpitations and exertional dyspnea.',
+  reason:
+    'Chest discomfort with palpitations and shortness of breath on exertion requiring cardiology specialist evaluation.',
+  referralNote:
+    'Patient reports palpitations and exertional dyspnea with family history of cardiac disease. Referred for cardiology specialist consultation to assess cardiac risk and rule out structural or arrhythmogenic causes.',
+  rejectionNote:
+    '',
+  specialistNotes: {
+    soap: {
+      subjective: '',
+      objective: '',
+      assessment: '',
+      plan: '',
+    },
+    clinicalFindings:
+      'Patient with palpitations and exertional dyspnea requiring cardiology assessment. Family history of cardiac disease increases risk.',
+    specializedAssessment: '',
+    treatmentPlan: '',
+    priorNotesReview:
+      'Cardiology workup indicated for palpitations and exertional dyspnea. Initial vital signs reviewed.',
+    advancedDiagnosis: '',
+    diagnosticPlan: '',
+  },
+  diagnosis: 'Exertional palpitations with family history of cardiac disease - Cardiology evaluation pending',
+  recommendations: 'ECG and echocardiography recommended. Holter monitoring if indicated based on initial results.',
+  referralFeedback:
+    'Cardiology consultation scheduled. Specialist to evaluate for arrhythmia or structural heart disease.',
+  supportingResults: [
+    {
+      id: 'cardio-sr-004',
+      title: 'ECG Assessment',
+      summary: 'Initial ECG reviewed for cardiac rhythm and ischemic changes.',
+      status: 'Reviewed',
+    },
+  ],
+  patient: {
+    id: 'patient-004',
+    name: 'Rina Villanueva',
+    initials: 'RV',
+    age: 46,
+    gender: 'Female',
+    bloodType: 'AB+',
+    contact: '+63 920 551 9033',
+    contactNumber: '+63 920 551 9033',
+    specialty: 'Cardiology',
+    consultationType: 'Video Consultation',
+    queueNumber: 'SP-REF-004',
+    triagedTime: '01:35 PM',
+    complaint:
+      'Palpitations and exertional dyspnea requiring cardiology specialist evaluation.',
+    nurseNotes:
+      'Patient reports palpitations during exertion and shortness of breath. Family history of cardiac disease noted. No focal neurologic deficits. ECG referral offered for cardiology evaluation.',
+    allergies: ['Latex', 'Sulfonamide antibiotics'],
+    medicalHistory: [
+      'Hypertension (2018)',
+      'Family history of cardiac disease',
+      'Exertional palpitations',
+    ],
+    vitalSigns: {
+      bloodPressure: '124/78 mmHg',
+      heartRate: '80 bpm',
+      temperature: '36.7 C',
+      oxygenSaturation: '98%',
+    },
+    completeMedicalHistory: {
+      activeDiseases: ['Hypertension', 'Exertional palpitations'],
+      allergies: ['Latex', 'Sulfonamide antibiotics'],
+      pastDiseases:
+        'Hypertension diagnosed in 2018. Family history of cardiac disease.',
+      familyHistory: 'Paternal uncle with myocardial infarction. Maternal grandmother with hypertension.',
+      socialHistory: {
+        smoking: 'Non-smoker',
+        drinking: 'Occasional',
+        lifestyleNotes: 'Works moderate stress environment. Exercises twice weekly. Reports fatigue with exertion.',
+      },
+      surgeries: 'No previous surgeries reported.',
+      currentMedications: ['Lisinopril 10 mg - Once daily', 'Atorvastatin 20 mg - Once nightly'],
+    },
+    consultationHistory: [
+      {
+        id: 'hist-cardio-004',
+        date: '2026-06-20',
+        doctor: 'Dr. Vaughn Uriel Balane',
+        department: 'Cardiovascular Services',
+        diagnosis: 'Exertional palpitations - Cardiology evaluation',
+        summary:
+          'Initial cardiac assessment for palpitations and exertional dyspnea. ECG reviewed for baseline rhythm and ischemic changes. Referred for cardiology specialist consultation for risk stratification.',
+      },
+    ],
+    soapNotes: {
+      subjective:
+        'Patient reports palpitations during physical exertion and occasional shortness of breath. Family history of cardiac disease.',
+      objective:
+        'Vital signs reviewed. ECG obtained for cardiac rhythm assessment. No acute distress noted.',
+      assessment:
+        'Patient with exertional palpitations and dyspnea requiring cardiology evaluation',
+      plan:
+        'ECG and echocardiography recommended. Cardiac specialist consultation for risk stratification.',
+    },
+    prescriptions: [],
+    labRequests: [],
+    medicalCertificates: [],
+    messages: [
+      {
+        id: 'm-cardio-1',
+        type: 'system',
+        text: 'Started consultation with Rina Villanueva',
+        time: '01:50 PM',
+      },
+      {
+        id: 'm-cardio-2',
+        type: 'patient',
+        text: 'Doctor, I experience heart palpitations especially when I climb stairs or exercise.',
+        time: '01:52 PM',
+      },
+      {
+        id: 'm-cardio-3',
+        type: 'doctor',
+        text: 'I see from your referral that we need to evaluate your cardiac health. Let me review your ECG and current medications.',
+        time: '01:53 PM',
+      },
+    ],
+    requestDecisionNote:
+      'Approved for cardiology specialist consultation.',
+    consultationRequestStatus: 'Approved',
+  },
+};
 
 export const mockReferralQueues = {
-  Cardiologist: cardiologyReferrals,
+  Cardiology: [cardioReferral, dermaReferral, pediaReferral, neuroReferral],
+  Cardiologist: [cardioReferral, dermaReferral, pediaReferral, neuroReferral],
+  Dermatology: [],
+  Pulmonology: [pulmoReferral],
+  Pediatrics: [],
+  Neurology: [],
+  Specialist: [cardioReferral, dermaReferral, pulmoReferral, pediaReferral, neuroReferral],
 };
 
 export function getMockReferralsForSpecialist(specialty) {

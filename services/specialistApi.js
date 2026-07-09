@@ -1,16 +1,9 @@
-/**
- * OKIEDOC+ Specialist Module — Frontend API Service
- * Module Author: Lopez (Specialist Workflow)
- *
- * Mirrors the architecture of doctorDashboardApi in api.js.
- * All requests go to the /api/specialist/* namespace.
- */
-
 import { apiConfig } from './api';
 import { clearAuthToken, getAuthToken } from './authStorage';
 
 const API_BASE_URL = apiConfig.baseUrl;
 const REQUEST_TIMEOUT = apiConfig.timeout;
+const SPECIALIST_STATUSES = ['Pending', 'Approved', 'Completed', 'Cancelled'];
 
 async function parseSpecialistResponse(response) {
   const text = await response.text();
@@ -21,13 +14,25 @@ async function parseSpecialistResponse(response) {
     try {
       data = JSON.parse(text);
     } catch (parseError) {
-      const preview = text.slice(0, 120);
-      const err = new Error(
-        `Unexpected non-JSON response from Specialist API (status ${response.status}). Response starts with: ${preview}`
-      );
-      err.statusCode = response.status;
-      err.data = { raw: text, parseError: true, contentType };
-      throw err;
+      // For non-JSON responses, create a JSON error response
+      if (!response.ok) {
+        const preview = text.slice(0, 120);
+        data = {
+          error: preview || `HTTP ${response.status}`,
+          parseError: true,
+          contentType,
+          raw: text,
+        };
+      } else {
+        // If response is OK but not JSON, that's an unexpected case
+        const preview = text.slice(0, 120);
+        const err = new Error(
+          `Unexpected non-JSON response from Specialist API (status ${response.status}). Response starts with: ${preview}`
+        );
+        err.statusCode = response.status;
+        err.data = { raw: text, parseError: true, contentType };
+        throw err;
+      }
     }
   }
 
@@ -76,12 +81,10 @@ async function specialistRequest(path, options = {}) {
 }
 
 export const specialistApi = {
-  /** Verify specialist service is reachable */
   health() {
     return specialistRequest('/health');
   },
 
-  /** Login — returns { token, specialist, referralQueue, summary } */
   login(credentials) {
     return specialistRequest('/auth/login', {
       method: 'POST',
@@ -89,22 +92,18 @@ export const specialistApi = {
     });
   },
 
-  /** Full bootstrap payload for cold start */
   getBootstrap() {
     return specialistRequest('/bootstrap');
   },
 
-  /** Summary stats: total, pending, accepted, inProgress, completed referrals */
   getSummary() {
     return specialistRequest('/summary');
   },
 
-  /** Get current specialist profile */
   getProfile() {
     return specialistRequest('/profile');
   },
 
-  /** Patch specialist profile (name, contact, availability, etc.) */
   updateProfile(patch) {
     return specialistRequest('/profile', {
       method: 'PATCH',
@@ -112,44 +111,18 @@ export const specialistApi = {
     });
   },
 
-  /**
-   * List all referrals, optionally filtered by status.
-   * @param {string} [status] - 'Pending' | 'Accepted' | 'Rejected' | omit for all
-   */
   listReferrals(status) {
+    if (status && !SPECIALIST_STATUSES.includes(status)) {
+      throw new Error(`Invalid specialist status filter: ${status}`);
+    }
     const query = status ? `?status=${encodeURIComponent(status)}` : '';
     return specialistRequest(`/referrals${query}`);
   },
 
-  /** Get a single referral by ID */
   getReferral(referralId) {
     return specialistRequest(`/referrals/${referralId}`);
   },
 
-  /** Accept a pending referral */
-  acceptReferral(referralId) {
-    return specialistRequest(`/referrals/${referralId}/accept`, {
-      method: 'POST',
-    });
-  },
-
-  /**
-   * Reject a pending referral with a mandatory note.
-   * @param {string} referralId
-   * @param {string} rejectionNote - Required, will be sanitized on the server.
-   */
-  rejectReferral(referralId, rejectionNote) {
-    return specialistRequest(`/referrals/${referralId}/reject`, {
-      method: 'POST',
-      body: { rejectionNote },
-    });
-  },
-
-  /**
-   * Save specialist clinical notes for an accepted referral.
-   * @param {string} referralId
-   * @param {{ clinicalFindings, specializedAssessment, treatmentPlan }} notes
-   */
   updateConsultationNotes(referralId, notes) {
     return specialistRequest(`/referrals/${referralId}/notes`, {
       method: 'PATCH',
@@ -157,11 +130,6 @@ export const specialistApi = {
     });
   },
 
-  /**
-   * Save consultation results (diagnosis, recommendations, feedback to referring GP).
-   * @param {string} referralId
-   * @param {{ diagnosis, recommendations, referralFeedback }} results
-   */
   updateConsultationResults(referralId, results) {
     return specialistRequest(`/referrals/${referralId}/results`, {
       method: 'PATCH',
@@ -169,27 +137,24 @@ export const specialistApi = {
     });
   },
 
-  /**
-   * Update consultation status.
-   * @param {string} referralId
-   * @param {'In Progress'|'Completed'|'Cancelled'} consultationStatus
-   */
-  updateConsultationStatus(referralId, consultationStatus) {
+  updateConsultationStatus(referralId, consultationStatus, rejectionNote = '') {
+    if (!['Approved', 'Completed', 'Cancelled'].includes(consultationStatus)) {
+      throw new Error(`Invalid consultation status: ${consultationStatus}`);
+    }
+    const body = { consultationStatus };
+    if (rejectionNote && consultationStatus === 'Cancelled') {
+      body.rejectionNote = rejectionNote;
+    }
     return specialistRequest(`/referrals/${referralId}/status`, {
       method: 'PATCH',
-      body: { consultationStatus },
+      body,
     });
   },
 
-  /** Get specialist schedule (availability + directBookingsEnabled) */
   getSchedule() {
     return specialistRequest('/schedule');
   },
 
-  /**
-   * Update specialist schedule.
-   * @param {{ availability?: AvailabilitySlot[], directBookingsEnabled?: boolean }} patch
-   */
   updateSchedule(patch) {
     return specialistRequest('/schedule', {
       method: 'PATCH',

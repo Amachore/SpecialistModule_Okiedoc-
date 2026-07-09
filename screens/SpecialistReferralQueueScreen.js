@@ -1,19 +1,8 @@
-/**
- * OKIEDOC+ Specialist Module — Specialist Referral Queue Screen
- * Module Author: Lopez (Specialist Workflow)
- *
- * Displays incoming referrals from general physicians.
- * Supports filter tabs (All / Pending / Accepted / Rejected),
- * a referral detail modal, and the Accept / Reject workflow.
- * Rejecting a referral requires a mandatory reason note.
- */
-
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
   FlatList,
   Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -23,13 +12,12 @@ import {
 } from 'react-native';
 
 import ActionButton from '../components/ActionButton';
-import EmptyState from '../components/EmptyState';
 import Header from '../components/Header';
 import SectionCard from '../components/SectionCard';
 import StatusBadge from '../components/StatusBadge';
 import { sanitizeInput } from '../utils/validationUtils';
 
-const FILTER_TABS = [
+const FILTER_TABS = [ 
   { key: 'ALL', label: 'All' },
   { key: 'Pending', label: 'Pending' },
   { key: 'Approved', label: 'Approved' },
@@ -43,6 +31,62 @@ const URGENCY_COLORS = {
   Normal: '#2563eb',
 };
 
+const APPOINTMENT_STATUSES = new Set(['Pending', 'Approved', 'Completed', 'Cancelled']);
+
+function normalizeAppointmentStatus(status) {
+  const normalized = String(status || '').trim();
+  if (APPOINTMENT_STATUSES.has(normalized)) {
+    return normalized;
+  }
+  const fallback = normalized.charAt(0).toUpperCase() + normalized.slice(1).toLowerCase();
+  if (APPOINTMENT_STATUSES.has(fallback)) {
+    return fallback;
+  }
+  return 'Pending';
+}
+
+function normalizeReferralRecord(referral, index) {
+  const normalizedStatus = normalizeAppointmentStatus(
+    referral.appointmentStatus || referral.consultationStatus || referral.status
+  );
+  const rawPatient = referral.patient || {};
+  const patientName = rawPatient.name || referral.patientName || referral.patientDetails?.name || 'Unknown Patient';
+
+  return {
+    ...referral,
+    id: referral.id || referral.appointmentId || `ref-${index}`,
+    appointmentId: referral.appointmentId || referral.id || `ref-${index}`,
+    referralNumber: referral.referralNumber || `SP-REF-${String(index + 1).padStart(3, '0')}`,
+    status: normalizeAppointmentStatus(referral.status || normalizedStatus),
+    consultationStatus: normalizeAppointmentStatus(referral.consultationStatus || normalizedStatus),
+    appointmentStatus: normalizedStatus,
+    urgency: referral.urgency || referral.urgencyLevel || 'Normal',
+    referringDoctor:
+      referral.referringDoctor || referral.referringDoctorName || referral.assignedSpecialist || 'Referring Physician',
+    referringDepartment:
+      referral.referringDepartment || referral.specialtyCategory || referral.department || 'General Medicine',
+    reason:
+      referral.reason ||
+      referral.referralNote ||
+      referral.reasonForConsultation ||
+      (typeof referral.specialistNotes === 'string' ? referral.specialistNotes : '') ||
+      'No referral reason provided.',
+    patient: {
+      ...rawPatient,
+      id: rawPatient.id || referral.patientId || `patient-${referral.id || index}`,
+      name: patientName,
+      initials: rawPatient.initials || patientName.split(' ').filter(Boolean).slice(0, 2).map((name) => name[0]).join('').toUpperCase(),
+      age: rawPatient.age ?? referral.patientDetails?.age ?? null,
+      gender: rawPatient.gender || referral.patientDetails?.gender || 'Not specified',
+      bloodType: rawPatient.bloodType || 'Unknown',
+      complaint: rawPatient.complaint || referral.reasonForConsultation || referral.reason || 'Not specified',
+      allergies: Array.isArray(rawPatient.allergies) ? rawPatient.allergies : [],
+      vitalSigns:
+        rawPatient.vitalSigns && typeof rawPatient.vitalSigns === 'object' ? rawPatient.vitalSigns : {},
+    },
+  };
+}
+
 function UrgencyTag({ urgency }) {
   const color = URGENCY_COLORS[urgency] || '#2563eb';
   return (
@@ -53,67 +97,116 @@ function UrgencyTag({ urgency }) {
   );
 }
 
-function ReferralCard({ referral, isSelected, onPress }) {
+function ReferralCard({ referral, isSelected, onPress, isPending, onAccept, onReject }) {
   const displayStatus = getAppointmentStatus(referral);
+  const isCriticalPending = isPending && displayStatus === 'Pending';
+
+  const handleAcceptPress = () => {
+    Alert.alert(
+      'Accept Referral',
+      `Accept referral for ${referral.patient.name}?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Accept',
+          onPress: () => onAccept(referral.id),
+        },
+      ]
+    );
+  };
+
+  const handleRejectPress = () => {
+    Alert.prompt(
+      'Reject Referral',
+      `Provide a rejection reason for ${referral.patient.name}'s referral (min 10 characters):`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Reject',
+          style: 'destructive',
+          onPress: async (reason) => {
+            if (!reason || reason.trim().length < 10) {
+              Alert.alert('Validation Error', 'Please provide a rejection reason (min 10 characters).');
+              return;
+            }
+            const sanitizedReason = reason.trim();
+            await onReject(referral.id, sanitizedReason);
+            
+            // Show rejection reason popup after rejection completes
+            Alert.alert(
+              'Referral Rejected',
+              `Rejection Reason:\n\n${sanitizedReason}`,
+              [{ text: 'OK', onPress: () => {} }]
+            );
+          },
+        },
+      ],
+      'plain-text',
+      ''
+    );
+  };
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.82}
-      onPress={onPress}
-      style={[styles.card, isSelected && styles.cardSelected]}
-    >
-      <View style={styles.cardHeader}>
-        <View style={styles.cardAvatarWrap}>
-          <Text style={styles.cardAvatarText}>{referral.patient.initials}</Text>
+    <View>
+      <TouchableOpacity
+        activeOpacity={0.82}
+        onPress={onPress}
+        style={[styles.card, isSelected && styles.cardSelected]}
+      >
+        <View style={styles.cardHeader}>
+          <View style={styles.cardAvatarWrap}>
+            <Text style={styles.cardAvatarText}>{referral.patient.initials}</Text>
+          </View>
+          <View style={styles.cardMeta}>
+            <Text style={styles.cardPatientName}>{referral.patient.name}</Text>
+            <Text style={styles.cardRefNumber}>{referral.referralNumber}</Text>
+          </View>
+          <StatusBadge status={displayStatus} compact />
         </View>
-        <View style={styles.cardMeta}>
-          <Text style={styles.cardPatientName}>{referral.patient.name}</Text>
-          <Text style={styles.cardRefNumber}>{referral.referralNumber}</Text>
-        </View>
-        <StatusBadge status={displayStatus} compact />
-      </View>
 
-      <View style={styles.cardBody}>
-        <View style={styles.cardMetaRow}>
-          <Text style={styles.cardMetaLabel}>Referring: </Text>
-          <Text style={styles.cardMetaValue}>{referral.referringDoctor}</Text>
+        <View style={styles.cardBody}>
+          <View style={styles.cardMetaRow}>
+            <Text style={styles.cardMetaLabel}>Referring: </Text>
+            <Text style={styles.cardMetaValue}>{referral.referringDoctor}</Text>
+          </View>
+          <View style={styles.cardMetaRow}>
+            <Text style={styles.cardMetaLabel}>Department: </Text>
+            <Text style={styles.cardMetaValue}>{referral.referringDepartment}</Text>
+          </View>
+          <Text style={styles.cardReason} numberOfLines={2}>
+            {referral.reason}
+          </Text>
         </View>
-        <View style={styles.cardMetaRow}>
-          <Text style={styles.cardMetaLabel}>Department: </Text>
-          <Text style={styles.cardMetaValue}>{referral.referringDepartment}</Text>
-        </View>
-        <Text style={styles.cardReason} numberOfLines={2}>
-          {referral.reason}
-        </Text>
-      </View>
 
-      <View style={styles.cardFooter}>
-        <UrgencyTag urgency={referral.urgency} />
-        {displayStatus === 'Approved' && referral.consultationStatus ? (
-          <StatusBadge status={referral.consultationStatus} compact />
-        ) : null}
-      </View>
-    </TouchableOpacity>
+        <View style={styles.cardFooter}>
+          <UrgencyTag urgency={referral.urgency} />
+        </View>
+      </TouchableOpacity>
+
+      {isCriticalPending && (
+        <View style={styles.cardActionRow}>
+          <TouchableOpacity
+            style={[styles.cardActionBtn, styles.cardActionAccept]}
+            onPress={handleAcceptPress}
+          >
+            <Text style={styles.cardActionAcceptText}>Accept</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.cardActionBtn, styles.cardActionReject]}
+            onPress={handleRejectPress}
+          >
+            <Text style={styles.cardActionRejectText}>Reject</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
   );
 }
 
 function getAppointmentStatus(referral) {
-  if (referral.appointmentStatus) {
-    return referral.appointmentStatus;
-  }
-
-  if (referral.consultationStatus === 'Completed') {
-    return 'Completed';
-  }
-
-  if (referral.consultationStatus === 'Cancelled' || referral.status === 'Rejected') {
-    return 'Cancelled';
-  }
-
-  if (referral.status === 'Accepted') {
-    return 'Approved';
-  }
-
-  return 'Pending';
+  return normalizeAppointmentStatus(
+    referral.appointmentStatus || referral.consultationStatus || referral.status
+  );
 }
 
 export default function SpecialistReferralQueueScreen({
@@ -129,11 +222,17 @@ export default function SpecialistReferralQueueScreen({
   const [rejectMode, setRejectMode] = useState(false);
   const [rejectionNote, setRejectionNote] = useState('');
   const [rejectionError, setRejectionError] = useState('');
+  const [requestInFlight, setRequestInFlight] = useState(false);
+
+  const normalizedQueue = useMemo(
+    () => (Array.isArray(referralQueue) ? referralQueue.map(normalizeReferralRecord) : []),
+    [referralQueue]
+  );
 
   const filteredQueue = useMemo(() => {
-    if (activeFilter === 'ALL') return referralQueue;
-    return referralQueue.filter((r) => getAppointmentStatus(r) === activeFilter);
-  }, [referralQueue, activeFilter]);
+    if (activeFilter === 'ALL') return normalizedQueue;
+    return normalizedQueue.filter((r) => getAppointmentStatus(r) === activeFilter);
+  }, [normalizedQueue, activeFilter]);
 
   const openDetail = (referral) => {
     setDetailReferral(referral);
@@ -158,9 +257,16 @@ export default function SpecialistReferralQueueScreen({
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Accept',
-          onPress: () => {
-            onAcceptReferral(detailReferral.id);
-            closeDetail();
+          onPress: async () => {
+            setRequestInFlight(true);
+            try {
+              await onAcceptReferral(detailReferral.id);
+              closeDetail();
+            } catch (error) {
+              setRejectionError(error.message || 'Unable to accept referral.');
+            } finally {
+              setRequestInFlight(false);
+            }
           },
         },
       ]
@@ -185,9 +291,16 @@ export default function SpecialistReferralQueueScreen({
         {
           text: 'Confirm Rejection',
           style: 'destructive',
-          onPress: () => {
-            onRejectReferral(detailReferral.id, sanitized.trim());
-            closeDetail();
+          onPress: async () => {
+            setRequestInFlight(true);
+            try {
+              await onRejectReferral(detailReferral.id, sanitized.trim());
+              closeDetail();
+            } catch (error) {
+              setRejectionError(error.message || 'Unable to reject referral.');
+            } finally {
+              setRequestInFlight(false);
+            }
           },
         },
       ]
@@ -195,8 +308,8 @@ export default function SpecialistReferralQueueScreen({
   };
 
   const getTabCount = (key) => {
-    if (key === 'ALL') return referralQueue.length;
-    return referralQueue.filter((r) => getAppointmentStatus(r) === key).length;
+    if (key === 'ALL') return normalizedQueue.length;
+    return normalizedQueue.filter((r) => getAppointmentStatus(r) === key).length;
   };
 
   const renderDetail = () => {
@@ -365,12 +478,14 @@ export default function SpecialistReferralQueueScreen({
                   onPress={handleAccept}
                   tone="success"
                   style={styles.halfButton}
+                  disabled={requestInFlight}
                 />
                 <ActionButton
                   title="Reject Referral"
                   onPress={() => setRejectMode(true)}
                   tone="danger"
                   style={styles.halfButton}
+                  disabled={requestInFlight}
                 />
               </View>
             )}
@@ -407,18 +522,20 @@ export default function SpecialistReferralQueueScreen({
                     }}
                     tone="ghost"
                     style={styles.halfButton}
+                    disabled={requestInFlight}
                   />
                   <ActionButton
-                    title="Submit Rejection"
+                    title={requestInFlight ? 'Submitting...' : 'Submit Rejection'}
                     onPress={handleRejectSubmit}
                     tone="danger"
                     style={styles.halfButton}
+                    disabled={requestInFlight}
                   />
                 </View>
               </SectionCard>
             )}
 
-            {/* Open Consultation Button for Accepted */}
+            {/* Open Consultation Button for Approved */}
             {detailAppointmentStatus === 'Approved' && (
               <ActionButton
                 title="Open Specialist Consultation"
@@ -447,7 +564,7 @@ export default function SpecialistReferralQueueScreen({
           <View style={styles.pageIntro}>
             <Text style={styles.pageTitle}>Referral Queue</Text>
             <Text style={styles.pageSubtitle}>
-              Incoming referrals from general physicians. Review, accept, or return referrals to the referring doctor.
+              Review and manage medical referral requests forwarded by General Physicians.
             </Text>
 
             {/* Filter Tabs */}
@@ -480,20 +597,23 @@ export default function SpecialistReferralQueueScreen({
           </View>
         }
         ListEmptyComponent={
-          <EmptyState
-            title="No referrals"
-            subtitle={
-              activeFilter === 'ALL'
+          <View style={styles.emptyStateCard}>
+            <Text style={styles.emptyStateTitle}>No referrals</Text>
+            <Text style={styles.emptyStateSubtitle}>
+              {activeFilter === 'ALL'
                 ? 'No referrals in your queue yet.'
-                : `No ${activeFilter.toLowerCase()} referrals.`
-            }
-          />
+                : `No ${activeFilter.toLowerCase()} referrals.`}
+            </Text>
+          </View>
         }
         renderItem={({ item }) => (
           <ReferralCard
             referral={item}
             isSelected={item.id === selectedReferralId}
             onPress={() => openDetail(item)}
+            isPending={getAppointmentStatus(item) === 'Pending'}
+            onAccept={onAcceptReferral}
+            onReject={onRejectReferral}
           />
         )}
       />
@@ -510,6 +630,29 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: 24,
+  },
+  emptyStateCard: {
+    borderWidth: 1,
+    borderColor: '#dbeafe',
+    borderRadius: 18,
+    backgroundColor: '#ffffff',
+    padding: 18,
+    alignItems: 'center',
+    marginHorizontal: 18,
+    marginTop: 4,
+  },
+  emptyStateTitle: {
+    color: '#0f172a',
+    fontSize: 15,
+    fontWeight: '900',
+    textAlign: 'center',
+  },
+  emptyStateSubtitle: {
+    color: '#64748b',
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 19,
+    marginTop: 6,
   },
   pageIntro: {
     padding: 18,
@@ -861,5 +1004,46 @@ const styles = StyleSheet.create({
     fontSize: 11,
     textAlign: 'right',
     marginTop: 4,
+  },
+  cardActionRow: {
+    flexDirection: 'row',
+    gap: 12,
+    paddingHorizontal: 18,
+    paddingTop: 12,
+    paddingBottom: 16,
+    backgroundColor: '#ffffff',
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+    marginHorizontal: 18,
+    marginTop: -8,
+    marginBottom: 12,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: '#e6edf5',
+  },
+  cardActionBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 0,
+  },
+  cardActionAccept: {
+    backgroundColor: '#2563eb',
+  },
+  cardActionAcceptText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  cardActionReject: {
+    backgroundColor: '#dc2626',
+  },
+  cardActionRejectText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '700',
   },
 });

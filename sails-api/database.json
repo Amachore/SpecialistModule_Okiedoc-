@@ -1,17 +1,17 @@
 {
   "doctor": {
-    "id": "doctor-1",
-    "name": "Dr. Adrian Reyes",
-    "firstName": "Adrian",
-    "lastName": "Reyes",
-    "initials": "AR",
-    "specialty": "General Physician",
-    "hospital": "MediCare Queue Clinic",
-    "clinicFacility": "MediCare Queue Clinic",
-    "contact": "+63 917 222 3344",
-    "mobileNumber": "+63 917 222 3344",
-    "email": "adrian.reyes@okiedoc.com",
-    "licenseNumber": "MD-2021-12345",
+    "id": "doctor-balane-1",
+    "name": "Dr. Vaughn Uriel Balane",
+    "firstName": "Vaughn Uriel",
+    "lastName": "Balane",
+    "initials": "VB",
+    "specialty": "Cardiology",
+    "hospital": "OKIEDOC+ Heart & Vascular Center",
+    "clinicFacility": "OKIEDOC+ Heart & Vascular Center",
+    "contact": "+63 917 111 2222",
+    "mobileNumber": "+63 917 111 2222",
+    "email": "specialist.balane@hqclinic.ph",
+    "licenseNumber": "SP-CARD-2026-014",
     "status": "Available",
     "accountStatus": "Active",
     "directBookingsEnabled": true,
@@ -19,13 +19,13 @@
       {
         "id": "weekday",
         "day": "Monday - Friday",
-        "hours": "8:00 AM - 5:00 PM",
+        "hours": "9:00 AM - 5:00 PM",
         "active": true
       },
       {
         "id": "saturday",
         "day": "Saturday",
-        "hours": "9:00 AM - 1:00 PM",
+        "hours": "9:00 AM - 12:00 PM",
         "active": true
       },
       {
@@ -38,152 +38,36 @@
   },
   "patients": [
     {
-      "id": "1",
-      "queueNumber": "T-001",
-      "name": "Maria Santos",
+      "id": "patient-001",
+      "queueNumber": "SP-REF-001",
+      "name": "Miguel Santos",
       "initials": "MS",
-      "age": 34,
-      "gender": "Female",
-      "bloodType": "O+",
-      "contact": "+63 912 345 6789",
-      "specialty": "General Medicine",
+      "age": 58,
+      "gender": "Male",
+      "bloodType": "A+",
+      "contact": "+63 917 444 2201",
+      "specialty": "Cardiology",
       "consultationType": "Video Consultation",
       "status": "In Consultation",
       "consultationRequestStatus": "Approved",
-      "requestDecisionNote": "Approved by the doctor for active consultation.",
-      "triagedTime": "08:35 PM",
-      "complaint": "Persistent headache for 3 days",
+      "requestDecisionNote": "Approved for active specialist consultation.",
+      "triagedTime": "08:35 AM",
+      "complaint": "Escalated chest pain with abnormal ECG from referring physician.",
       "allergies": [
-        "Penicillin",
         "Peanuts"
       ],
       "medicalHistory": [
-        "Hypertension (2020)",
-        "Appendectomy (2018)"
+        "Paroxysmal atrial fibrillation (2023)",
+        "Hypertension (2018)",
+        "Type 2 Diabetes Mellitus (2020)"
       ],
       "vitalSigns": {
-        "bloodPressure": "120/80 mmHg",
-        "heartRate": "78 bpm",
-        "temperature": "36.8 C",
-        "oxygenSaturation": "98%"
+        "bloodPressure": "146/92 mmHg",
+        "heartRate": "104 bpm",
+        "temperature": "36.9 C",
+        "oxygenSaturation": "97%"
       },
-      "nurseNotes": "Patient reports persistent headache for 3 days. No vomiting. No reported trauma.",
-      "recordsShared": false,
-      "soapNotes": {
-        "subjective": "Findings",
-        "objective": "Gg",
-        "assessment": "Nice",
-        "plan": "Nice"
-      },
-      "referrals": [],
-      "consultationHistory": [
-        {
-          "id": "hist-1",
-          "date": "2026-04-12",
-          "doctor": "Dr. Elena Cruz",
-          "department": "General Medicine",
-          "diagnosis": "Tension headache",
-          "summary": "Advised hydration, rest, and follow-up if headache worsened."
-        },
-        {
-          "id": "hist-2",
-          "date": "2025-11-02",
-          "doctor": "Dr. Ramon Lee",
-          "department": "Internal Medicine",
-          "diagnosis": "Controlled hypertension",
-          "summary": "Reviewed maintenance medication and home BP monitoring."
-        },
-        {
-          "id": "hist-1781111847129-286",
-          "date": "2026-06-10",
-          "doctor": "Dr. Adrian Reyes",
-          "department": "General Physician",
-          "diagnosis": "Nice",
-          "summary": "Nice"
-        }
-      ],
-      "prescriptions": [
-        {
-          "id": "rx-1781111028690-250",
-          "medicationName": "trial",
-          "dosage": "500mg",
-          "frequency": "Once daily",
-          "duration": "6 days",
-          "instructions": "Take"
-        }
-      ],
-      "labRequests": [],
-      "medicalCertificates": [
-        {
-          "id": "draft-certificate",
-          "patientName": "Maria Santos",
-          "diagnosis": "Gg.",
-          "restDays": "5",
-          "notes": "Gg"
-        }
-      ],
-      "messages": [
-        {
-          "id": "m1",
-          "type": "system",
-          "text": "Started consultation with Maria Santos",
-          "time": "08:50 PM"
-        },
-        {
-          "id": "reject-1781109383436",
-          "type": "system",
-          "text": "Consultation request was rejected by the doctor.",
-          "time": "12:36 AM"
-        },
-        {
-          "id": "sys-1781109385799-276",
-          "type": "system",
-          "text": "Consultation status updated to In Consultation.",
-          "time": "12:36 AM"
-        },
-        {
-          "id": "sys-1781111847129-663",
-          "type": "system",
-          "text": "Consultation status updated to Completed.",
-          "time": "1:17 AM"
-        },
-        {
-          "id": "sys-1781112036131-378",
-          "type": "system",
-          "text": "Consultation status updated to In Consultation.",
-          "time": "1:20 AM"
-        }
-      ]
-    },
-    {
-      "id": "2",
-      "queueNumber": "CB-002",
-      "name": "Lisa Garcia",
-      "initials": "LG",
-      "age": 29,
-      "gender": "Female",
-      "bloodType": "A+",
-      "contact": "+63 916 889 2210",
-      "specialty": "General Medicine",
-      "consultationType": "Chat Consultation",
-      "status": "Waiting",
-      "consultationRequestStatus": "Pending",
-      "requestDecisionNote": "Awaiting doctor approval.",
-      "triagedTime": "08:36 PM",
-      "complaint": "Skin rash inquiry",
-      "allergies": [
-        "Shellfish"
-      ],
-      "medicalHistory": [
-        "Seasonal allergies (2022)"
-      ],
-      "vitalSigns": {
-        "bloodPressure": "118/76 mmHg",
-        "heartRate": "82 bpm",
-        "temperature": "37.0 C",
-        "oxygenSaturation": "99%"
-      },
-      "nurseNotes": "Patient reports red itchy rash on forearm after new soap use. No fever.",
+      "nurseNotes": "Patient reports intermittent crushing chest pain radiating to the left arm since early morning. Referring ECG shows new T-wave inversion in V4-V6. Pain improved from 8/10 to 5/10 after rest. SpO2 stable on room air.",
       "recordsShared": true,
       "soapNotes": {
         "subjective": "",
@@ -194,100 +78,290 @@
       "referrals": [],
       "consultationHistory": [
         {
-          "id": "hist-3",
-          "date": "2026-02-18",
-          "doctor": "Dr. Adrian Reyes",
-          "department": "General Medicine",
-          "diagnosis": "Muscle strain",
-          "summary": "Assessed initial symptoms and recommended cold compress with limited activity for 48 hours."
+          "id": "hist-cardio-001",
+          "date": "2026-06-11",
+          "doctor": "Dr. Nina Velasco",
+          "department": "Internal Medicine",
+          "diagnosis": "Paroxysmal atrial fibrillation with exertional chest discomfort",
+          "summary": "Adjusted beta-blocker dosing and advised urgent return if chest pain, dizziness, or prolonged palpitations recurred."
+        },
+        {
+          "id": "hist-cardio-002",
+          "date": "2026-03-22",
+          "doctor": "Dr. Ramon Lee",
+          "department": "Cardiology",
+          "diagnosis": "Hypertension and diabetes follow-up",
+          "summary": "Blood pressure remained above target. Reinforced low-salt diet, medication adherence, and home monitoring."
+        }
+      ],
+      "prescriptions": [],
+      "labRequests": [],
+      "medicalCertificates": [],
+      "messages": [
+        {
+          "id": "msg-p1-1",
+          "type": "system",
+          "text": "Started consultation with Miguel Santos",
+          "time": "08:50 AM"
+        },
+        {
+          "id": "msg-p1-2",
+          "type": "patient",
+          "text": "Good morning, doctor. The chest pain comes and goes and feels heavier when I walk.",
+          "time": "08:51 AM"
+        },
+        {
+          "id": "msg-p1-3",
+          "type": "doctor",
+          "text": "Good morning, Miguel. I am reviewing your ECG and triage notes now. Please tell me if the pain is worsening or if you feel dizzy.",
+          "time": "08:52 AM"
+        }
+      ]
+    },
+    {
+      "id": "patient-002",
+      "queueNumber": "SP-REF-002",
+      "name": "Angela Cruz",
+      "initials": "AC",
+      "age": 31,
+      "gender": "Female",
+      "bloodType": "O+",
+      "contact": "+63 918 220 5577",
+      "specialty": "Cardiology",
+      "consultationType": "In-Person Consultation",
+      "status": "Waiting",
+      "consultationRequestStatus": "Pending",
+      "requestDecisionNote": "Awaiting specialist review.",
+      "triagedTime": "11:05 AM",
+      "complaint": "Bilateral lower-extremity edema with paroxysmal nocturnal dyspnea and reduced exercise tolerance.",
+      "allergies": [
+        "Shellfish",
+        "Sulfonamide antibiotics"
+      ],
+      "medicalHistory": [
+        "Essential hypertension (2019)",
+        "Hyperlipidemia",
+        "Stable angina (CCS Class II)"
+      ],
+      "vitalSigns": {
+        "bloodPressure": "118/74 mmHg",
+        "heartRate": "84 bpm",
+        "temperature": "36.8 C",
+        "oxygenSaturation": "99%"
+      },
+      "nurseNotes": "Patient reports persistent exertional dyspnea and fatigue on minimal exertion. No chest pain or palpitations. Recent weight gain noted. Edema in lower extremities.",
+      "recordsShared": true,
+      "soapNotes": {
+        "subjective": "",
+        "objective": "",
+        "assessment": "",
+        "plan": ""
+      },
+      "referrals": [],
+      "consultationHistory": [
+        {
+          "id": "hist-cardio-001",
+          "date": "2026-05-29",
+          "doctor": "Dr. Lea Mendoza",
+          "department": "Family Medicine",
+          "diagnosis": "Essential hypertension flare",
+          "summary": "Reviewed lifestyle modifications, medication adherence, and blood pressure monitoring. Adjusted antihypertensive regimen as needed."
+        },
+        {
+          "id": "hist-cardio-002",
+          "date": "2025-12-08",
+          "doctor": "Dr. Irene Salazar",
+          "department": "Cardiology",
+          "diagnosis": "Chronic chest pressure with exertional dyspnea",
+          "summary": "Reviewed trigger avoidance, gentle activity modifications, and step-up medication regimen during episodes."
         }
       ],
       "prescriptions": [
         {
-          "id": "rx-1",
+          "id": "rx-angela-001",
           "medicationName": "Cetirizine",
           "dosage": "10 mg",
-          "frequency": "Once daily",
-          "duration": "5 days",
-          "instructions": "Take at night if drowsiness occurs."
+          "frequency": "As needed",
+          "duration": "Ongoing",
+          "instructions": "Take for allergic reactions."
         }
       ],
       "labRequests": [],
       "medicalCertificates": [],
       "messages": [
         {
-          "id": "m2",
+          "id": "msg-p2-1",
           "type": "system",
-          "text": "Lisa Garcia is waiting for doctor review",
-          "time": "08:36 PM"
+          "text": "Started consultation with Angela Cruz",
+          "time": "11:20 AM"
+        },
+        {
+          "id": "msg-p2-2",
+          "type": "patient",
+          "text": "Doctor, I am experiencing shortness of breath and swelling in my legs.",
+          "time": "11:21 AM"
+        },
+        {
+          "id": "msg-p2-3",
+          "type": "doctor",
+          "text": "I see the referral photos, Angela. I will review possible triggers and your previous medication response before we adjust treatment.",
+          "time": "11:22 AM"
         }
       ]
     },
     {
-      "id": "3",
-      "queueNumber": "CB-003",
-      "name": "Emma Rodriguez",
-      "initials": "ER",
-      "age": 46,
-      "gender": "Female",
+      "id": "patient-003",
+      "queueNumber": "SP-REF-003",
+      "name": "Noah Reyes",
+      "initials": "NR",
+      "age": 9,
+      "gender": "Male",
       "bloodType": "B+",
-      "contact": "+63 915 773 4421",
-      "specialty": "General Medicine",
-      "consultationType": "Video Consultation",
-      "status": "Waiting",
-      "consultationRequestStatus": "Pending",
-      "requestDecisionNote": "Awaiting doctor approval.",
-      "triagedTime": "08:36 PM",
-      "complaint": "Medication inquiry",
+      "contact": "+63 919 338 1044",
+      "specialty": "Cardiology",
+      "consultationType": "Chat Consultation",
+      "status": "Completed",
+      "consultationRequestStatus": "Completed",
+      "requestDecisionNote": "Consultation completed with specialist recommendations sent to the referrer.",
+      "triagedTime": "08:20 AM",
+      "complaint": "Exertional syncope and detected heart murmur in a child with suspected hypertrophic cardiomyopathy.",
       "allergies": [
-        "Aspirin"
+        "Dust mites",
+        "Egg"
       ],
       "medicalHistory": [
-        "Type 2 Diabetes (2019)",
-        "Hyperlipidemia (2021)"
+        "Suspected hypertrophic cardiomyopathy (2022)",
+        "Multiple food allergies",
+        "Prior PICU admission for status asthmaticus (2025)"
       ],
       "vitalSigns": {
-        "bloodPressure": "132/84 mmHg",
-        "heartRate": "86 bpm",
-        "temperature": "36.7 C",
+        "bloodPressure": "102/64 mmHg",
+        "heartRate": "96 bpm",
+        "temperature": "36.8 C",
         "oxygenSaturation": "97%"
       },
-      "nurseNotes": "Patient asks about medication timing and reports mild palpitations last night.",
+      "nurseNotes": "Mother reports cough and wheeze worse at dawn and after play. No cyanosis, no fever. Inhaler technique reviewed at triage; child comfortable while speaking in full sentences.",
       "recordsShared": true,
       "soapNotes": {
-        "subjective": "",
-        "objective": "",
-        "assessment": "",
-        "plan": ""
+        "subjective": "Parent reports recurrent exertional syncope, palpitations, and exercise-induced chest tightness despite recent cardiac clearance.",
+        "objective": "Patient appears alert; Grade II/VI systolic murmur noted at left sternal border, capillary refill <2 seconds, no peripheral edema.",
+        "assessment": "Suspected hypertrophic cardiomyopathy with recent symptomatic event, requiring further risk stratification",
+        "plan": "Schedule transthoracic echocardiogram, perform 24-hour Holter monitoring, limit strenuous activity, and follow up in 2 weeks to review diagnostic results"
       },
       "referrals": [],
       "consultationHistory": [
         {
-          "id": "hist-4",
-          "date": "2026-01-27",
-          "doctor": "Dr. Celia Tan",
-          "department": "General Medicine",
-          "diagnosis": "Medication review",
-          "summary": "Reviewed medication timing and advised follow-up lipid panel before specialist escalation."
+          "id": "hist-cardio-001",
+          "date": "2026-06-30",
+          "doctor": "Dr. Carla Yuson",
+          "department": "Emergency Medicine",
+          "diagnosis": "Acute cardiac event",
+          "summary": "Nebulization given with improvement. Discharged with rescue inhaler instructions and cardiology specialist follow-up."
+        },
+        {
+          "id": "hist-cardio-002",
+          "date": "2026-04-19",
+          "doctor": "Dr. Paolo De Vera",
+          "department": "Pediatrics",
+          "diagnosis": "Suspected hypertrophic cardiomyopathy",
+          "summary": "Reinforced controller adherence and advised allergen reduction measures at home."
         }
       ],
       "prescriptions": [],
       "labRequests": [],
-      "medicalCertificates": [
-        {
-          "id": "draft-certificate",
-          "patientName": "Emma Rodriguez",
-          "diagnosis": "Acute headache under evaluation",
-          "restDays": "2",
-          "notes": "Patient is advised to rest, hydrate, and return for follow-up if symptoms persist."
-        }
-      ],
+      "medicalCertificates": [],
       "messages": [
         {
-          "id": "m3",
+          "id": "msg-p3-1",
           "type": "system",
-          "text": "Emma Rodriguez was assigned to General Medicine",
-          "time": "08:36 PM"
+          "text": "Consultation with Noah Reyes was completed",
+          "time": "09:15 AM"
+        },
+        {
+          "id": "msg-p3-2",
+          "type": "patient",
+          "text": "My son still wheezes at night even after the nebulizer from the ER.",
+          "time": "08:47 AM"
+        },
+        {
+          "id": "msg-p3-3",
+          "type": "doctor",
+          "text": "Thank you, I have reviewed Noah's recent ER notes. We will tighten his controller plan and check inhaler technique.",
+          "time": "08:49 AM"
+        }
+      ]
+    },
+    {
+      "id": "patient-004",
+      "queueNumber": "SP-REF-004",
+      "name": "Rina Villanueva",
+      "initials": "RV",
+      "age": 46,
+      "gender": "Female",
+      "bloodType": "AB+",
+      "contact": "+63 920 551 9033",
+      "specialty": "Cardiology",
+      "consultationType": "Video Consultation",
+      "status": "In Consultation",
+      "consultationRequestStatus": "Approved",
+      "requestDecisionNote": "Approved for cardiology specialist consultation.",
+      "triagedTime": "01:35 PM",
+      "complaint": "Recurrent exertional palpitations with near-syncopal episodes and a family history of myocardial infarction.",
+      "allergies": [
+        "Latex",
+        "Sulfonamide antibiotics"
+      ],
+      "medicalHistory": [
+        "Hypertension (2018)",
+        "Family history of cardiac disease",
+        "Exertional palpitations"
+      ],
+      "vitalSigns": {
+        "bloodPressure": "124/78 mmHg",
+        "heartRate": "80 bpm",
+        "temperature": "36.7 C",
+        "oxygenSaturation": "98%"
+      },
+      "nurseNotes": "Patient reports palpitations during exertion and shortness of breath. Family history of cardiac disease noted. No focal neurologic deficits. ECG referral offered for cardiology evaluation.",
+      "recordsShared": true,
+      "soapNotes": {
+        "subjective": "Patient reports palpitations during physical exertion and occasional shortness of breath. Family history of cardiac disease.",
+        "objective": "Vital signs reviewed. ECG obtained for cardiac rhythm assessment. No acute distress noted.",
+        "assessment": "Patient with exertional palpitations and dyspnea requiring cardiology evaluation",
+        "plan": "ECG and echocardiography recommended. Cardiac specialist consultation for risk stratification."
+      },
+      "referrals": [],
+      "consultationHistory": [
+        {
+          "id": "hist-cardio-004",
+          "date": "2026-06-20",
+          "doctor": "Dr. Vaughn Uriel Balane",
+          "department": "Cardiovascular Services",
+          "diagnosis": "Exertional palpitations - Cardiology evaluation",
+          "summary": "Initial cardiac assessment for palpitations and exertional dyspnea. ECG reviewed for baseline rhythm and ischemic changes. Referred for cardiology specialist consultation for risk stratification."
+        }
+      ],
+      "prescriptions": [],
+      "labRequests": [],
+      "medicalCertificates": [],
+      "messages": [
+        {
+          "id": "msg-p4-1",
+          "type": "system",
+          "text": "Started consultation with Rina Villanueva",
+          "time": "01:50 PM"
+        },
+        {
+          "id": "msg-p4-2",
+          "type": "patient",
+          "text": "Doctor, I experience heart palpitations especially when I climb stairs or exercise.",
+          "time": "01:52 PM"
+        },
+        {
+          "id": "msg-p4-3",
+          "type": "doctor",
+          "text": "I see from your referral that we need to evaluate your cardiac health. Let me review your ECG and current medications.",
+          "time": "01:53 PM"
         }
       ]
     }
@@ -295,58 +369,60 @@
   "billingItems": [
     {
       "id": "bill-1",
-      "ticketId": "T-001",
-      "patientName": "Maria Santos",
+      "ticketId": "SP-REF-001",
+      "patientName": "Miguel Santos",
       "consultationType": "Video Consultation",
       "status": "Overdue",
-      "outstandingBalance": 850,
+      "outstandingBalance": 1500,
       "billableServices": [
-        "Medical Certificate",
-        "Lab Request"
+        "Cardiology Specialist Consultation",
+        "ECG Interpretation"
       ],
-      "invoiceDate": "2026-04-15",
-      "lastReminderSent": "2026-04-17"
+      "invoiceDate": "2026-07-08",
+      "lastReminderSent": "2026-07-09"
     },
     {
       "id": "bill-2",
-      "ticketId": "T-002",
-      "patientName": "Juan Dela Cruz",
-      "consultationType": "General Consultation",
+      "ticketId": "SP-REF-002",
+      "patientName": "Angela Cruz",
+      "consultationType": "In-Person Consultation",
       "status": "Pending",
-      "outstandingBalance": 300,
+      "outstandingBalance": 1200,
       "billableServices": [
-        "Consultation Fee"
+        "Cardiology Specialist Consultation",
+        "Cardiac Workup Review"
       ],
-      "invoiceDate": "2026-04-16",
-      "lastReminderSent": "2026-04-17"
+      "invoiceDate": "2026-07-08",
+      "lastReminderSent": "2026-07-09"
     },
     {
       "id": "bill-3",
-      "ticketId": "T-003",
-      "patientName": "Anna Reyes",
-      "consultationType": "Specialist Consultation",
+      "ticketId": "SP-REF-003",
+      "patientName": "Noah Reyes",
+      "consultationType": "Chat Consultation",
       "status": "HMO Pending",
-      "outstandingBalance": 1200,
+      "outstandingBalance": 1800,
       "billableServices": [
-        "Treatment Plan",
-        "Follow-up"
+        "Cardiology Specialist Consultation",
+        "Echocardiogram Referral",
+        "Holter Monitoring Plan"
       ],
-      "invoiceDate": "2026-04-17",
-      "lastReminderSent": "2026-04-18"
+      "invoiceDate": "2026-07-09",
+      "lastReminderSent": "2026-07-09"
     },
     {
       "id": "bill-4",
-      "ticketId": "T-004",
-      "patientName": "Roberto Lim",
+      "ticketId": "SP-REF-004",
+      "patientName": "Rina Villanueva",
       "consultationType": "Video Consultation",
       "status": "Pending",
-      "outstandingBalance": 1100,
+      "outstandingBalance": 1300,
       "billableServices": [
-        "Lab Request",
-        "Prescription Review"
+        "Cardiology Specialist Consultation",
+        "Palpitations Risk Stratification"
       ],
-      "invoiceDate": "2026-04-18",
-      "lastReminderSent": "2026-04-19"
+      "invoiceDate": "2026-07-09",
+      "lastReminderSent": "2026-07-09"
     }
   ]
 }

@@ -3,6 +3,7 @@ import { clearAuthToken, getAuthToken } from './authStorage';
 
 const API_BASE_URL = apiConfig.baseUrl;
 const REQUEST_TIMEOUT = apiConfig.timeout;
+const APPOINTMENT_STATUSES = ['Pending', 'Approved', 'Completed', 'Cancelled'];
 
 async function parseAppointmentResponse(response) {
   const text = await response.text();
@@ -76,10 +77,52 @@ export const specialistAppointmentApi = {
     return appointmentRequest(`/appointments/${appointmentId}`);
   },
 
-  updateAppointmentStatus(appointmentId, status) {
+  updateAppointmentStatus(appointmentId, status, extraPayload = {}) {
+    if (!APPOINTMENT_STATUSES.includes(status)) {
+      throw new Error(`Invalid appointment status: ${status}`);
+    }
     return appointmentRequest(`/appointments/${appointmentId}/status`, {
       method: 'PATCH',
-      body: { status },
+      body: { status, ...extraPayload },
+    });
+  },
+
+  getPatientProfile(patientId) {
+    return appointmentRequest(`/patients/${patientId}`);
+  },
+
+  updatePatientStatus(patientId, patch) {
+    return appointmentRequest(`/patients/${patientId}/status`, {
+      method: 'PATCH',
+      body: patch,
+    });
+  },
+
+  addPrescription(patientId, prescription) {
+    return appointmentRequest(`/patients/${patientId}/prescriptions`, {
+      method: 'POST',
+      body: prescription,
+    });
+  },
+
+  addLabRequest(patientId, labRequest) {
+    return appointmentRequest(`/patients/${patientId}/lab-requests`, {
+      method: 'POST',
+      body: labRequest,
+    });
+  },
+
+  updateMedicalCertificate(patientId, certificate) {
+    return appointmentRequest(`/patients/${patientId}/medical-certificate`, {
+      method: 'PATCH',
+      body: certificate,
+    });
+  },
+
+  addMessage(patientId, message) {
+    return appointmentRequest(`/patients/${patientId}/messages`, {
+      method: 'POST',
+      body: message,
     });
   },
 };

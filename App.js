@@ -8,7 +8,6 @@ import {
   APPOINTMENT_STATUS_COLOR_MAP,
   getMockAppointmentsResponse,
 } from './data/mockAppointments';
-import { mockReferralQueues } from './data/mockReferrals';
 import { specialistCredentialMap, specialistProfiles } from './data/mockSpecialists';
 import LoginScreen from './screens/LoginScreen';
 import DashboardScreen from './screens/DashboardScreen';
@@ -31,6 +30,8 @@ import { sanitizeInput } from './utils/validationUtils';
 
 // ── Specialist Module Config ────────────────────────────────────────────────
 const SPECIALIST_ROLES = [
+  'Specialist',
+  'Cardiology',
   'Cardiologist',
   'Dermatologist',
   'Pediatrician',
@@ -65,8 +66,7 @@ const initialDoctor = {
   email: ENFORCED_SPECIALIST_EMAIL,
   licenseNumber: 'MD-2021-12345',
   status: 'Available',
-  accountStatus: 'Active',
-  directBookingsEnabled: true,
+  accountStatus: 'Active',        
   availability: [
     { id: 'weekday', day: 'Monday - Friday', hours: '8:00 AM - 5:00 PM', active: true },
     { id: 'saturday', day: 'Saturday', hours: '9:00 AM - 1:00 PM', active: true },
@@ -90,7 +90,6 @@ const emptyDoctor = {
   licenseNumber: 'MD-2024-99999',
   status: 'Available',
   accountStatus: 'Active',
-  directBookingsEnabled: true,
   availability: [
     { id: 'weekday', day: 'Monday - Friday', hours: '8:00 AM - 5:00 PM', active: true },
     { id: 'saturday', day: 'Saturday', hours: '9:00 AM - 1:00 PM', active: true },
@@ -145,26 +144,11 @@ function getInitials(name) {
 }
 
 function mapAppointmentStatusToReferralStatus(status) {
-  if (status === 'Approved' || status === 'Completed') {
-    return 'Accepted';
-  }
-  if (status === 'Cancelled') {
-    return 'Rejected';
-  }
-  return 'Pending';
+  return APPOINTMENT_STATUS_COLOR_MAP[status] ? status : 'Pending';
 }
 
 function mapAppointmentStatusToConsultationStatus(status) {
-  if (status === 'Approved') {
-    return 'In Progress';
-  }
-  if (status === 'Completed') {
-    return 'Completed';
-  }
-  if (status === 'Cancelled') {
-    return 'Cancelled';
-  }
-  return 'Pending';
+  return APPOINTMENT_STATUS_COLOR_MAP[status] ? status : 'Pending';
 }
 
 function formatTimeFromIso(isoString) {
@@ -180,99 +164,148 @@ function formatTimeFromIso(isoString) {
 }
 
 function buildReferralFromAppointment(appointment, index) {
-  const patientName = appointment.patientDetails?.name || 'Unknown Patient';
-  const specialtyCategory = appointment.specialtyCategory || 'Cardiology';
-  const medicalHistory = appointment.patientDetails?.medicalHistory || [];
+  const patientDetails = appointment.patientDetails || {};
+  const patientName = patientDetails.name || appointment.patientName || 'Unknown Patient';
+  const specialtyCategory = appointment.specialtyCategory || appointment.department || 'Cardiology';
+  const queueNumber = appointment.queueNumber || appointment.referralNumber || patientDetails.queueNumber || `SP-REF-${String(index + 1).padStart(3, '0')}`;
+  const consultationType = appointment.consultationType || appointment.appointmentType || patientDetails.consultationType || 'Video Consultation';
+  const medicalHistory = Array.isArray(patientDetails.medicalHistory) ? patientDetails.medicalHistory : [];
+  const allergies = Array.isArray(patientDetails.allergies) ? patientDetails.allergies : [];
+  const vitalSigns = patientDetails.vitalSigns || {};
+  const completeMedicalHistory = patientDetails.completeMedicalHistory || appointment.completeMedicalHistory || {
+    activeDiseases: medicalHistory,
+    allergies,
+    pastDiseases: medicalHistory.join('; ') || 'Not specified.',
+    familyHistory: 'Not specified.',
+    socialHistory: {
+      smoking: 'Not specified',
+      drinking: 'Not specified',
+      lifestyleNotes: 'Not specified',
+    },
+    surgeries: 'Not specified.',
+    currentMedications: Array.isArray(patientDetails.currentMedications) ? patientDetails.currentMedications : [],
+  };
+  const scheduleSource = appointment.appointmentDate || appointment.createdAt || '';
+  const referralReason = appointment.reasonForConsultation || appointment.specialistNotes || '';
+  const completedSoap = appointment.specialistFinalNotes
+    ? {
+        subjective: patientDetails.complaint || referralReason || '',
+        objective: appointment.specialistFinalNotes.specialistClinicalFindings || '',
+        assessment: appointment.specialistFinalNotes.specializedDiagnosis || '',
+        plan: appointment.specialistFinalNotes.recommendationsToReferrer || '',
+      }
+    : {
+        subjective: '',
+        objective: '',
+        assessment: '',
+        plan: '',
+      };
   return {
     id: appointment.id,
-    referralNumber: `SP-REF-${String(index + 1).padStart(3, '0')}`,
+    appointmentId: appointment.id,
+    referralNumber: queueNumber,
+    queueNumber,
     status: mapAppointmentStatusToReferralStatus(appointment.status),
     appointmentStatus: appointment.status,
     appointmentStatusColor: APPOINTMENT_STATUS_COLOR_MAP[appointment.status],
     urgency: appointment.urgencyLevel || 'Normal',
     department: specialtyCategory,
-    scheduledDate: String(appointment.appointmentDate || '').slice(0, 10),
-    scheduledTime: formatTimeFromIso(appointment.appointmentDate),
+    consultationType,
+    appointmentType: consultationType,
+    scheduledDate: String(scheduleSource || '').slice(0, 10),
+    scheduledTime: formatTimeFromIso(scheduleSource),
     acceptedAt:
       appointment.status === 'Approved' || appointment.status === 'Completed'
-        ? formatTimeFromIso(appointment.appointmentDate)
+        ? formatTimeFromIso(scheduleSource)
         : '',
     consultationStatus: mapAppointmentStatusToConsultationStatus(appointment.status),
     completedAt:
       appointment.status === 'Completed'
-        ? formatTimeFromIso(appointment.appointmentDate)
+        ? formatTimeFromIso(scheduleSource)
         : undefined,
     resultsPending: appointment.status !== 'Completed',
-    referringDoctor: appointment.referringDoctorName,
-    referringDepartment: 'General Medicine',
-    referringFacility: 'OKIEDOC+ Referral Network',
+    referringDoctor: appointment.referringDoctorName || appointment.referringDoctor || 'Referring Physician',
+    referringDepartment: appointment.referringDepartment || 'General Medicine',
+    referringFacility: appointment.referringFacility || 'OKIEDOC+ Referral Network',
     clinicalQuestion: `${specialtyCategory} specialist evaluation requested.`,
-    reason: appointment.specialistNotes,
-    referralNote: appointment.specialistNotes,
+    reason: referralReason,
+    referralNote: referralReason,
     rejectionNote:
       appointment.status === 'Cancelled' ? 'Appointment was cancelled before specialist consultation.' : '',
     specialistNotes: {
-      soap: {
-        subjective: '',
-        objective: '',
-        assessment: '',
-        plan: '',
-      },
-      clinicalFindings: appointment.specialistNotes || '',
-      specializedAssessment: '',
-      treatmentPlan: '',
-      priorNotesReview: appointment.specialistNotes || '',
-      advancedDiagnosis: '',
-      diagnosticPlan: '',
+      soap: completedSoap,
+      clinicalFindings:
+        appointment.specialistFinalNotes?.specialistClinicalFindings || referralReason,
+      specializedAssessment:
+        appointment.specialistFinalNotes?.specializedDiagnosis || '',
+      treatmentPlan:
+        appointment.specialistFinalNotes?.recommendationsToReferrer || '',
+      priorNotesReview: referralReason,
+      advancedDiagnosis:
+        appointment.specialistFinalNotes?.specializedDiagnosis || '',
+      diagnosticPlan:
+        appointment.specialistFinalNotes?.recommendationsToReferrer || '',
     },
-    diagnosis: '',
-    recommendations: '',
-    referralFeedback: '',
+    diagnosis: appointment.specialistFinalNotes?.specializedDiagnosis || '',
+    recommendations:
+      appointment.specialistFinalNotes?.recommendationsToReferrer || '',
+    referralFeedback:
+      appointment.specialistFinalNotes?.recommendationsToReferrer || '',
     supportingResults: [],
+    patientName,
+    patientAge: patientDetails.age ?? null,
+    patientGender: patientDetails.gender || 'Not specified',
+    patientBloodType: patientDetails.bloodType || 'Not specified',
+    patientContact: patientDetails.contact || 'Not specified',
+    patientContactNumber: patientDetails.contactNumber || patientDetails.contact || 'Not specified',
+    allergies,
+    medicalHistory,
     patient: {
-      id: `patient-${appointment.id}`,
+      id: patientDetails.id || appointment.patientId || `patient-${appointment.id}`,
       name: patientName,
-      initials: getInitials(patientName),
-      age: appointment.patientDetails?.age ?? null,
-      gender: appointment.patientDetails?.gender || 'Not specified',
-      bloodType: 'Unknown',
-      contact: 'Not provided',
-      complaint: appointment.specialistNotes,
-      allergies: [],
+      initials: patientDetails.initials || getInitials(patientName),
+      age: patientDetails.age ?? null,
+      gender: patientDetails.gender || 'Not specified',
+      bloodType: patientDetails.bloodType || 'Not specified',
+      contact: patientDetails.contact || 'Not specified',
+      contactNumber: patientDetails.contactNumber || patientDetails.contact || 'Not specified',
+      specialty: patientDetails.specialty || specialtyCategory,
+      complaint: patientDetails.complaint || referralReason,
+      allergies,
       medicalHistory,
+      consultationType,
+      queueNumber,
       vitalSigns: {
-        bloodPressure: 'Not available',
-        heartRate: 'Not available',
-        temperature: 'Not available',
-        oxygenSaturation: 'Not available',
+        bloodPressure: vitalSigns.bloodPressure || 'Not available',
+        heartRate: vitalSigns.heartRate || 'Not available',
+        temperature: vitalSigns.temperature || 'Not available',
+        oxygenSaturation: vitalSigns.oxygenSaturation || 'Not available',
       },
-      completeMedicalHistory: {
-        activeDiseases: medicalHistory,
-        allergies: [],
-        pastDiseases: medicalHistory.join('; ') || 'No documented history.',
-        familyHistory: 'Not provided.',
-        socialHistory: {
-          smoking: 'Unknown',
-          drinking: 'Unknown',
-          lifestyleNotes: 'No social history documented.',
-        },
-        surgeries: 'No surgeries documented.',
-        currentMedications: [],
-      },
-      consultationHistory: [],
+      completeMedicalHistory,
+      consultationHistory: Array.isArray(patientDetails.consultationHistory)
+        ? patientDetails.consultationHistory
+        : [],
+      triagedTime: patientDetails.triagedTime || '',
+      nurseNotes: patientDetails.nurseNotes || '',
+      soapNotes: patientDetails.soapNotes || undefined,
+      prescriptions: Array.isArray(patientDetails.prescriptions) ? patientDetails.prescriptions : [],
+      labRequests: Array.isArray(patientDetails.labRequests) ? patientDetails.labRequests : [],
+      medicalCertificates: Array.isArray(patientDetails.medicalCertificates)
+        ? patientDetails.medicalCertificates
+        : [],
+      messages: Array.isArray(patientDetails.messages) ? patientDetails.messages : [],
+      requestDecisionNote: patientDetails.requestDecisionNote || '',
+      consultationRequestStatus: patientDetails.consultationRequestStatus || appointment.status,
     },
   };
 }
 
 function mapReferralStatusToAppointmentStatus(status, consultationStatus) {
-  if (consultationStatus === 'Completed') {
-    return 'Completed';
+  if (APPOINTMENT_STATUS_COLOR_MAP[consultationStatus]) {
+    return consultationStatus;
   }
-  if (consultationStatus === 'Cancelled' || status === 'Rejected') {
-    return 'Cancelled';
-  }
-  if (status === 'Accepted') {
-    return 'Approved';
+  if (APPOINTMENT_STATUS_COLOR_MAP[status]) {
+    return status;
   }
   return 'Pending';
 }
@@ -284,7 +317,6 @@ export default function App() {
   const [patients, setPatients] = useState(mockPatients);
   const [selectedPatientId, setSelectedPatientId] = useState(mockPatients[0].id);
   const [consultationSegment, setConsultationSegment] = useState('info');
-  const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
 
   // ── Specialist Module State (Lopez) ────────────────────────────────────────
   const [referralQueue, setReferralQueue] = useState([]);
@@ -297,17 +329,21 @@ export default function App() {
   }, [patients, selectedPatientId]);
 
   /** True when the logged-in user is a specialist (Cardiologist/Dermatologist/Pediatrician/Neurologist) */
-  const isSpecialist = useMemo(
-    () =>
-      SPECIALIST_ROLES.includes(doctor.specialty) ||
-      String(doctor.specialty || '').startsWith('Specialist - '),
-    [doctor.specialty]
-  );
+  const isSpecialist = useMemo(() => {
+    const role = String(doctor.role || '').trim();
+    const specialty = String(doctor.specialty || '').trim();
+    return (
+      SPECIALIST_ROLES.includes(specialty) ||
+      SPECIALIST_ROLES.includes(role) ||
+      role.startsWith('Specialist - ') ||
+      specialty.startsWith('Specialist - ')
+    );
+  }, [doctor.role, doctor.specialty]);
 
   const selectedReferral = useMemo(() => {
     return (
       referralQueue.find((r) => r.id === selectedReferralId) ||
-      referralQueue.find((r) => r.status === 'Accepted') ||
+      referralQueue.find((r) => r.status === 'Approved') ||
       referralQueue[0] ||
       null
     );
@@ -335,7 +371,6 @@ export default function App() {
             fallbackSpecialistProfile?.specialtyCategories ||
             [],
         };
-        const specialistReferrals = specialistSession?.referralQueue || [];
 
         let appointments;
         try {
@@ -345,23 +380,24 @@ export default function App() {
           appointments = getMockAppointmentsResponse();
         }
 
-        const scopedAppointments = appointments.filter((appointment) =>
-          specialistProfile.specialtyCategories?.includes(appointment.specialtyCategory)
-        );
-        const mappedQueue = scopedAppointments.map(buildReferralFromAppointment);
-        const specialistQueueKey = resolveSpecialistQueueKey(specialistProfile.specialty);
-        const queue =
-          specialistReferrals.length > 0
-            ? specialistReferrals
-            : mappedQueue.length > 0
-              ? mappedQueue
-              : mockReferralQueues[specialistQueueKey] || [];
-        const acceptedReferral = queue.find((r) => r.status === 'Accepted');
+        const scopedAppointments = appointments.filter((appointment) => {
+          const appointmentCategory = appointment.specialtyCategory || appointment.department;
+          const normalizedSpecialty = resolveSpecialistQueueKey(specialistProfile.specialty);
+          return (
+            specialistProfile.specialtyCategories?.includes(appointmentCategory) ||
+            appointmentCategory === specialistProfile.specialty ||
+            appointmentCategory === normalizedSpecialty
+          );
+        });
+        const specialistAppointmentSource = scopedAppointments.length > 0 ? scopedAppointments : appointments;
+        const mappedQueue = specialistAppointmentSource.map(buildReferralFromAppointment);
+        const queue = mappedQueue;
+        const approvedReferral = queue.find((r) => r.status === 'Approved');
 
         setDoctor(specialistProfile);
-        setSpecialistAppointments(scopedAppointments);
+        setSpecialistAppointments(specialistAppointmentSource);
         setReferralQueue(queue);
-        setSelectedReferralId(acceptedReferral ? acceptedReferral.id : (queue[0]?.id || null));
+        setSelectedReferralId(approvedReferral ? approvedReferral.id : (queue[0]?.id || null));
         setActiveTab('dashboard');
         setIsLoggedIn(true);
         return;
@@ -555,37 +591,28 @@ export default function App() {
     }
   };
 
-  const acceptReferral = (referralId) => {
-    updateReferral(referralId, (ref) => ({
-      ...ref,
-      status: 'Accepted',
-      consultationStatus: 'In Progress',
-      acceptedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    }));
-    setSelectedReferralId(referralId);
-    persistApiCall(specialistApi.acceptReferral(referralId), 'Accept referral');
-  };
-
-  const rejectReferral = (referralId, rejectionNote) => {
+  const rejectReferral = async (referralId, rejectionNote) => {
     const sanitizedNote = sanitizeInput(rejectionNote);
-    updateReferral(referralId, (ref) => ({
-      ...ref,
-      status: 'Rejected',
-      consultationStatus: 'Cancelled',
-      rejectionNote: sanitizedNote,
-      rejectedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    }));
-    persistApiCall(specialistApi.rejectReferral(referralId, sanitizedNote), 'Reject referral');
+    await specialistUpdateAppointmentStatus(referralId, 'Cancelled', sanitizedNote);
   };
 
   const specialistUpdateAppointmentStatus = async (appointmentId, nextStatus, refusalReason = '') => {
+    const referralRecord = referralQueue.find(
+      (referral) => referral.id === appointmentId || referral.appointmentId === appointmentId
+    );
+    const resolvedReferralId = referralRecord?.id || appointmentId;
+    
+    // Map appointment status to consultation status for the specialist API
+    const consultationStatus = mapAppointmentStatusToConsultationStatus(nextStatus);
+    await specialistApi.updateConsultationStatus(resolvedReferralId, consultationStatus, refusalReason);
+
     const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const mappedReferralStatus = mapAppointmentStatusToReferralStatus(nextStatus);
     const mappedConsultationStatus = mapAppointmentStatusToConsultationStatus(nextStatus);
 
     setSpecialistAppointments((prev) =>
       prev.map((appointment) =>
-        appointment.id === appointmentId
+        appointment.id === referralRecord?.appointmentId || appointment.id === resolvedReferralId
           ? {
               ...appointment,
               status: nextStatus,
@@ -596,9 +623,9 @@ export default function App() {
       )
     );
 
-    setReferralQueue((prev) =>
-      prev.map((referral) => {
-        if (referral.id !== appointmentId) {
+    setReferralQueue((prev) => {
+      const updatedQueue = prev.map((referral) => {
+        if (referral.id !== appointmentId && referral.appointmentId !== referralRecord?.appointmentId && referral.id !== resolvedReferralId) {
           return referral;
         }
 
@@ -615,21 +642,37 @@ export default function App() {
           completedAt: nextStatus === 'Completed' ? nowLabel : referral.completedAt,
           rejectionNote: nextStatus === 'Cancelled' ? refusalReason : referral.rejectionNote,
         };
-      })
-    );
+      });
 
-    persistApiCall(
-      specialistAppointmentApi.updateAppointmentStatus(appointmentId, nextStatus),
-      'Appointment status update'
-    );
+      // When rejecting/cancelling a referral, select an approved referral if one exists
+      if (nextStatus === 'Cancelled') {
+        const approvedReferral = updatedQueue.find((r) => r.status === 'Approved');
+        if (approvedReferral) {
+          setSelectedReferralId(approvedReferral.id);
+          return updatedQueue;
+        }
+      }
+
+      // Otherwise, select the updated referral (for accept/complete actions)
+      setSelectedReferralId(referralRecord?.id || appointmentId);
+      return updatedQueue;
+    });
+  };
+
+  const acceptReferral = async (referralId) => {
+    await specialistUpdateAppointmentStatus(referralId, 'Approved');
   };
 
   const hydrateAppointmentDetail = (appointmentId) => {
+    const referralRecord = referralQueue.find(
+      (referral) => referral.id === appointmentId || referral.appointmentId === appointmentId
+    );
+    const resolvedAppointmentId = referralRecord?.appointmentId || referralRecord?.id || appointmentId;
     specialistAppointmentApi
-      .getAppointment(appointmentId)
+      .getAppointment(resolvedAppointmentId)
       .then((appointment) => {
         if (!appointment) {
-          console.warn(`Appointment detail not found for ID: ${appointmentId}`);
+          console.warn(`Appointment detail not found for ID: ${resolvedAppointmentId}`);
           return;
         }
 
@@ -642,28 +685,122 @@ export default function App() {
       });
   };
 
-  const completeSpecialistConsultation = (referralId) => {
-    updateReferral(referralId, (ref) => ({
-      ...ref,
-      consultationStatus: 'Completed',
-      completedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    }));
-    persistApiCall(
-      specialistApi.updateConsultationStatus(referralId, 'Completed'),
-      'Complete specialist consultation'
+  const submitSpecialistConsultationResult = async (referralId, completionPayload = {}) => {
+    const referralRecord = referralQueue.find(
+      (referral) => referral.id === referralId || referral.appointmentId === referralId
     );
-    Alert.alert('Consultation Completed', 'The specialist consultation has been marked as completed.');
-  };
+    const resolvedReferralId = referralRecord?.id || referralId;
+    const resolvedAppointmentId = referralRecord?.appointmentId || referralRecord?.id || referralId;
 
-  const cancelSpecialistConsultation = (referralId) => {
-    updateReferral(referralId, (ref) => ({
-      ...ref,
-      consultationStatus: 'Cancelled',
-    }));
-    persistApiCall(
-      specialistApi.updateConsultationStatus(referralId, 'Cancelled'),
-      'Cancel specialist consultation'
+    const specialistClinicalFindings = sanitizeInput(
+      completionPayload.specialistFinalNotes?.specialistClinicalFindings ||
+        completionPayload.specialistNotes?.soap?.objective ||
+        completionPayload.specialistNotes?.clinicalFindings ||
+        ''
     );
+    const specializedDiagnosis = sanitizeInput(
+      completionPayload.specialistFinalNotes?.specializedDiagnosis ||
+        completionPayload.diagnosis ||
+        completionPayload.specialistNotes?.soap?.assessment ||
+        ''
+    );
+    const recommendationsToReferrer = sanitizeInput(
+      completionPayload.specialistFinalNotes?.recommendationsToReferrer ||
+        completionPayload.recommendations ||
+        completionPayload.specialistNotes?.soap?.plan ||
+        ''
+    );
+
+    if (!specialistClinicalFindings || !specializedDiagnosis || !recommendationsToReferrer) {
+      throw new Error(
+        'Specialist completion requires clinical findings, specialized diagnosis, and recommendations to referrer.'
+      );
+    }
+
+    const specialistNotes = completionPayload.specialistNotes || {};
+    const specialistSoap = specialistNotes.soap || {};
+    const specialistNotesPayload = {
+      soap: {
+        subjective: sanitizeInput(specialistSoap.subjective || ''),
+        objective: sanitizeInput(specialistSoap.objective || ''),
+        assessment: sanitizeInput(specialistSoap.assessment || ''),
+        plan: sanitizeInput(specialistSoap.plan || ''),
+      },
+      clinicalFindings: sanitizeInput(specialistNotes.clinicalFindings || specialistClinicalFindings),
+      specializedAssessment: sanitizeInput(specialistNotes.specializedAssessment || specializedDiagnosis),
+      treatmentPlan: sanitizeInput(specialistNotes.treatmentPlan || recommendationsToReferrer),
+      priorNotesReview: sanitizeInput(specialistNotes.priorNotesReview || ''),
+      advancedDiagnosis: sanitizeInput(specialistNotes.advancedDiagnosis || specializedDiagnosis),
+      diagnosticPlan: sanitizeInput(specialistNotes.diagnosticPlan || recommendationsToReferrer),
+    };
+
+    const specialistResultsPayload = {
+      diagnosis: specializedDiagnosis,
+      recommendations: recommendationsToReferrer,
+      referralFeedback: sanitizeInput(
+        completionPayload.referralFeedback || completionPayload.recommendations || recommendationsToReferrer
+      ),
+    };
+
+    const completionNotesPayload = {
+      specialistClinicalFindings,
+      specializedDiagnosis,
+      recommendationsToReferrer,
+    };
+
+    await Promise.all([
+      specialistApi.updateConsultationNotes(resolvedReferralId, specialistNotesPayload),
+      specialistApi.updateConsultationResults(resolvedReferralId, specialistResultsPayload),
+      specialistApi.updateConsultationStatus(resolvedReferralId, 'Completed'),
+    ]);
+
+    const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const nowIso = new Date().toISOString();
+
+    setSpecialistAppointments((prev) =>
+      prev.map((appointment) =>
+        appointment.id === resolvedAppointmentId
+          ? {
+              ...appointment,
+              status: 'Completed',
+              statusColor: APPOINTMENT_STATUS_COLOR_MAP.Completed,
+              specialistFinalNotes: completionNotesPayload,
+              updatedAt: nowIso,
+              completedAt: nowIso,
+            }
+          : appointment
+      )
+    );
+
+    setReferralQueue((prev) =>
+      prev.map((referral) => {
+        if (referral.id !== resolvedReferralId && referral.appointmentId !== resolvedAppointmentId) {
+          return referral;
+        }
+
+        return {
+          ...referral,
+          status: 'Completed',
+          consultationStatus: 'Completed',
+          appointmentStatus: 'Completed',
+          appointmentStatusColor: APPOINTMENT_STATUS_COLOR_MAP.Completed,
+          completedAt: nowLabel,
+          resultsPending: false,
+          specialistNotes: {
+            ...(referral.specialistNotes || {}),
+            ...specialistNotesPayload,
+          },
+          diagnosis: specialistResultsPayload.diagnosis,
+          recommendations: specialistResultsPayload.recommendations,
+          referralFeedback: specialistResultsPayload.referralFeedback,
+          requestDecisionNote:
+            'Consultation completed with specialist recommendations sent to the referrer.',
+        };
+      })
+    );
+
+    setSelectedReferralId(resolvedReferralId);
+    Alert.alert('Specialist consultation result submitted', 'Specialist consultation result has been submitted successfully.');
   };
 
   // ── End Specialist Module State Management ────────────────────────────────
@@ -693,12 +830,12 @@ export default function App() {
       }
 
       if (activeTab === 'sp_consultation') {
-        if (!selectedReferral || selectedReferral.status !== 'Accepted') {
+        if (!selectedReferral || selectedReferral.status !== 'Approved') {
           return (
             <View style={{ flex: 1, backgroundColor: '#f5f7fb', padding: 20, justifyContent: 'center' }}>
               <EmptyState
                 title="No Active Consultation"
-                subtitle="Accept a referral from the Referrals tab to start a specialist consultation."
+                subtitle="Approve a referral from the Referrals tab to start a specialist consultation."
               />
             </View>
           );
@@ -708,8 +845,7 @@ export default function App() {
             specialist={doctor}
             referral={selectedReferral}
             onUpdateReferral={updateReferral}
-            onCompleteConsultation={completeSpecialistConsultation}
-            onCancelConsultation={cancelSpecialistConsultation}
+            onSubmitSpecialistConsultationResult={submitSpecialistConsultationResult}
           />
         );
       }
@@ -751,7 +887,7 @@ export default function App() {
           currentReferral={selectedReferral}
           onOpenReferralQueue={() => setActiveTab('sp_referrals')}
           onOpenConsultation={() => {
-            if (selectedReferral?.status === 'Accepted') {
+            if (selectedReferral?.status === 'Approved') {
               setActiveTab('sp_consultation');
             } else {
               setActiveTab('sp_referrals');
@@ -801,12 +937,10 @@ export default function App() {
     if (activeTab === 'referrals') {
       return (
         <ReferralsScreen
-          doctor={doctor}
           patients={patients}
           patient={selectedPatient}
           onSelectPatient={(id) => setSelectedPatientId(id)}
           onUpdatePatient={updatePatient}
-          onReferralModalVisibleChange={setIsReferralModalOpen}
         />
       );
     }
@@ -845,7 +979,7 @@ export default function App() {
         <StatusBar style="dark" />
         <View style={styles.appShell}>
           <View style={styles.screenArea}>{renderScreen()}</View>
-          {isLoggedIn && !isReferralModalOpen ? (
+          {isLoggedIn ? (
             <BottomTabBar
               activeTab={activeTab}
               onTabPress={setActiveTab}

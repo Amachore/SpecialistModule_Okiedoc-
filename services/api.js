@@ -4,7 +4,7 @@ import { clearAuthToken, getAuthToken } from './authStorage';
 
 // Configuration
 const REQUEST_TIMEOUT = parseInt(process.env.EXPO_PUBLIC_API_TIMEOUT || '30000');
-const LOCAL_API_BASE_URL = 'http://localhost:1337/api';
+const PRODUCTION_API_URL = process.env.EXPO_PUBLIC_API_BASE_URL || null;
 
 // Error class for API errors
 export class ApiError extends Error {
@@ -32,7 +32,15 @@ function getHostFromAddress(address) {
 }
 
 function getDetectedHost() {
+  const expoGoDebuggerHost =
+    Constants.expoGoConfig?.debuggerHost ||
+    Constants.expoGoConfig?.hostUri ||
+    Constants.manifest?.debuggerHost ||
+    Constants.manifest2?.extra?.expoClient?.hostUri ||
+    Constants.manifest2?.extra?.expoGo?.debuggerHost;
+
   return (
+    getHostFromAddress(expoGoDebuggerHost) ||
     getHostFromAddress(Constants.expoConfig?.hostUri) ||
     getHostFromAddress(Constants.platform?.hostUri) ||
     getHostFromAddress(Constants.linkingUri) ||
@@ -47,28 +55,38 @@ function isLocalhostUrl(url) {
 function getDetectedApiBaseUrl() {
   const detectedHost = getDetectedHost();
 
+  // If a host was detected and it's not localhost, use it
   if (detectedHost && detectedHost !== 'localhost' && detectedHost !== '127.0.0.1') {
     return `http://${detectedHost}:1337/api`;
   }
 
-  return LOCAL_API_BASE_URL;
+  return null;
 }
 
 function getApiBaseUrl() {
-  const configuredUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
-  const detectedUrl = getDetectedApiBaseUrl();
-
-  if (configuredUrl && !isLocalhostUrl(configuredUrl)) {
-    return configuredUrl;
+  // Priority 1: Use environment variable if it's a remote URL
+  if (PRODUCTION_API_URL) {
+    const normalizedUrl = String(PRODUCTION_API_URL).trim().replace(/\/+$/, '');
+    if (normalizedUrl && !isLocalhostUrl(normalizedUrl)) {
+      return /\/api$/i.test(normalizedUrl) ? normalizedUrl : `${normalizedUrl}/api`;
+    }
   }
 
-  return detectedUrl;
+  // Priority 2: Use detected host (works on Expo Go with auto-detected IP)
+  const detectedUrl = getDetectedApiBaseUrl();
+  if (detectedUrl) {
+    return detectedUrl;
+  }
+
+  // Priority 3: Fallback to localhost only if all else fails
+  return 'http://localhost:1337/api';
 }
 
 const API_BASE_URL = getApiBaseUrl();
 
 if (__DEV__) {
   console.log(`[API] Doctor dashboard base URL: ${API_BASE_URL}`);
+  console.log(`[API] Detected Host: ${getDetectedHost()}`);
   console.log(`[API] Request timeout: ${REQUEST_TIMEOUT}ms`);
 }
 

@@ -186,11 +186,11 @@ export const mockPatients = [
     requestDecisionNote: 'Awaiting doctor approval.',
     triagedTime: '08:36 PM',
     complaint: 'Medication inquiry',
-    allergies: ['Aspirin'],
+    allergies: ['Peanuts'],
     medicalHistory: ['Type 2 Diabetes (2019)', 'Hyperlipidemia (2021)'],
     completeMedicalHistory: {
       activeDiseases: ['Diabetes', 'Hyperlipidemia'],
-      allergies: ['Aspirin'],
+      allergies: ['Peanuts'],
       pastDiseases: 'Type 2 diabetes diagnosed in 2019. Hyperlipidemia diagnosed in 2021.',
       familyHistory: 'Mother has diabetes. Older brother has hypertension.',
       socialHistory: {
