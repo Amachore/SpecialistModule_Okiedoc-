@@ -1,13 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import ActionButton from '../components/ActionButton';
-import FormTextInput from '../components/FormTextInput';
 import Header from '../components/Header';
 import SectionCard from '../components/SectionCard';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
-import { sanitizeInput } from '../utils/validationUtils';
 
 const APPOINTMENT_STATUSES = new Set(['Pending', 'Approved', 'Completed', 'Cancelled']);
 
@@ -129,15 +127,9 @@ export default function SpecialistDashboardScreen({
   appointments = [],
   referralQueue = [],
   onOpenSchedule,
-  onSpecialistAppointmentStatusChange,
 }) {
   const [specialistDashboardTab, setSpecialistDashboardTab] = useState('inbox');
   const [appointmentItems, setAppointmentItems] = useState([]);
-  const [appointmentUpdatingId, setAppointmentUpdatingId] = useState(null);
-  const [appointmentRejectModalVisible, setAppointmentRejectModalVisible] = useState(false);
-  const [appointmentRejectTargetId, setAppointmentRejectTargetId] = useState(null);
-  const [appointmentRejectReason, setAppointmentRejectReason] = useState('');
-  const [appointmentRejectError, setAppointmentRejectError] = useState('');
 
   useEffect(() => {
     if (Array.isArray(appointments) && appointments.length > 0) {
@@ -181,87 +173,6 @@ export default function SpecialistDashboardScreen({
       ),
     [appointmentItems]
   );
-
-  const specialistAcceptAppointment = async (appointmentId) => {
-    setAppointmentUpdatingId(appointmentId);
-    try {
-      if (onSpecialistAppointmentStatusChange) {
-        await onSpecialistAppointmentStatusChange(appointmentId, 'Approved');
-      } else {
-        setAppointmentItems((prev) =>
-          prev.map((appointmentItem) =>
-            appointmentItem.id === appointmentId
-              ? {
-                  ...appointmentItem,
-                  status: 'Approved',
-                  statusColor: 'Blue',
-                }
-              : appointmentItem
-          )
-        );
-      }
-    } catch (error) {
-      Alert.alert('Unable to accept appointment', error.message || 'Please try again.');
-    } finally {
-      setAppointmentUpdatingId(null);
-    }
-  };
-
-  const specialistOpenRejectModal = (appointmentId) => {
-    setAppointmentRejectTargetId(appointmentId);
-    setAppointmentRejectReason('');
-    setAppointmentRejectError('');
-    setAppointmentRejectModalVisible(true);
-  };
-
-  const specialistCloseRejectModal = () => {
-    setAppointmentRejectModalVisible(false);
-    setAppointmentRejectTargetId(null);
-    setAppointmentRejectReason('');
-    setAppointmentRejectError('');
-  };
-
-  const specialistRejectAppointment = async () => {
-    const sanitizedReason = sanitizeInput(appointmentRejectReason);
-    if (!sanitizedReason.trim()) {
-      setAppointmentRejectError('Refusal reason is required.');
-      return;
-    }
-
-    if (!appointmentRejectTargetId) {
-      setAppointmentRejectError('Unable to identify appointment.');
-      return;
-    }
-
-    setAppointmentUpdatingId(appointmentRejectTargetId);
-    try {
-      if (onSpecialistAppointmentStatusChange) {
-        await onSpecialistAppointmentStatusChange(
-          appointmentRejectTargetId,
-          'Cancelled',
-          sanitizedReason.trim()
-        );
-      } else {
-        setAppointmentItems((prev) =>
-          prev.map((appointmentItem) =>
-            appointmentItem.id === appointmentRejectTargetId
-              ? {
-                  ...appointmentItem,
-                  status: 'Cancelled',
-                  statusColor: 'Red',
-                  refusalReason: sanitizedReason.trim(),
-                }
-              : appointmentItem
-          )
-        );
-      }
-      specialistCloseRejectModal();
-    } catch (error) {
-      setAppointmentRejectError(error.message || 'Unable to reject appointment.');
-    } finally {
-      setAppointmentUpdatingId(null);
-    }
-  };
 
   const specialistProfile = specialist || {};
   const specialistAvailability = specialistProfile.availability || [];
@@ -314,8 +225,6 @@ export default function SpecialistDashboardScreen({
             subtitle="Review and manage medical referral requests forwarded by General Physicians."
           >
             {appointmentInboxItems.map((appointmentItem) => {
-              const appointmentIsPending = appointmentItem.status === 'Pending';
-              const appointmentIsUpdating = appointmentUpdatingId === appointmentItem.id;
               const patientName = appointmentItem.patientDetails?.name || 'Unknown Patient';
               const patientAge = appointmentItem.patientDetails?.age;
               const patientGender = appointmentItem.patientDetails?.gender || 'Not specified';
@@ -355,25 +264,6 @@ export default function SpecialistDashboardScreen({
                   {appointmentItem.refusalReason ? (
                     <Text style={styles.refusalReasonText}>Refusal Reason: {appointmentItem.refusalReason}</Text>
                   ) : null}
-
-                  {appointmentIsPending ? (
-                    <View style={styles.appointmentActionRow}>
-                      <ActionButton
-                        title={appointmentIsUpdating ? 'Accepting...' : 'Accept'}
-                        onPress={() => specialistAcceptAppointment(appointmentItem.id)}
-                        tone="primary"
-                        style={styles.appointmentActionButton}
-                        disabled={appointmentIsUpdating}
-                      />
-                      <ActionButton
-                        title="Reject"
-                        onPress={() => specialistOpenRejectModal(appointmentItem.id)}
-                        tone="danger"
-                        style={styles.appointmentActionButton}
-                        disabled={appointmentIsUpdating}
-                      />
-                    </View>
-                  ) : null}
                 </View>
               );
             })}
@@ -411,52 +301,6 @@ export default function SpecialistDashboardScreen({
           </SectionCard>
         )}
       </ScrollView>
-
-      <Modal
-        visible={appointmentRejectModalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={specialistCloseRejectModal}
-      >
-        <Pressable style={styles.rejectModalBackdrop} onPress={specialistCloseRejectModal}>
-          <Pressable style={styles.rejectModalPanel} onPress={() => {}}>
-            <Text style={styles.rejectModalTitle}>Reject Specialist Appointment</Text>
-            <Text style={styles.rejectModalSubtitle}>Provide the refusal reason for this request.</Text>
-
-            <FormTextInput
-              label="Refusal Reason"
-              placeholder="Enter a clear refusal reason..."
-              value={appointmentRejectReason}
-              onChangeText={(nextReason) => {
-                setAppointmentRejectReason(nextReason);
-                if (appointmentRejectError) {
-                  setAppointmentRejectError('');
-                }
-              }}
-              maxLength={500}
-              error={appointmentRejectError}
-              multiline
-              required
-            />
-
-            <View style={styles.rejectModalActions}>
-              <ActionButton
-                title="Cancel"
-                onPress={specialistCloseRejectModal}
-                tone="ghost"
-                style={styles.rejectModalButton}
-              />
-              <ActionButton
-                title={appointmentUpdatingId ? 'Submitting...' : 'Confirm Reject'}
-                onPress={specialistRejectAppointment}
-                tone="danger"
-                style={styles.rejectModalButton}
-                disabled={!!appointmentUpdatingId}
-              />
-            </View>
-          </Pressable>
-        </Pressable>
-      </Modal>
     </View>
   );
 }
@@ -547,14 +391,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontWeight: '700',
   },
-  appointmentActionRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 12,
-  },
-  appointmentActionButton: {
-    flex: 1,
-  },
   scheduleSlotRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -600,35 +436,4 @@ const styles = StyleSheet.create({
     color: '#64748b',
     fontSize: 14,
   },
-  rejectModalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
-    justifyContent: 'center',
-    padding: 18,
-  },
-  rejectModalPanel: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#dbeafe',
-  },
-  rejectModalTitle: {
-    color: '#0f172a',
-    fontSize: 18,
-    fontWeight: '900',
-  },
-  rejectModalSubtitle: {
-    color: '#64748b',
-    fontSize: 13,
-    marginTop: 4,
-    marginBottom: 12,
-  },
-  rejectModalActions: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  rejectModalButton: {
-    flex: 1,
-  },
-});         
+});

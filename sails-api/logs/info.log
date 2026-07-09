@@ -187,3 +187,5 @@
 {"timestamp":"2026-07-09T08:51:27.623Z","level":"INFO","module":"Auth","message":"JWT verified successfully","userId":"specialist-balane-1","role":"Specialist"}
 {"timestamp":"2026-07-09T08:52:30.839Z","level":"INFO","module":"Auth","message":"JWT verified successfully","userId":"specialist-balane-1","role":"Specialist"}
 {"timestamp":"2026-07-09T08:52:38.658Z","level":"INFO","module":"Auth","message":"JWT verified successfully","userId":"specialist-balane-1","role":"Specialist"}
+{"timestamp":"2026-07-09T09:04:13.031Z","level":"INFO","module":"Auth","message":"JWT verified successfully","userId":"specialist-balane-1","role":"Specialist"}
+{"timestamp":"2026-07-09T09:04:41.862Z","level":"INFO","module":"Auth","message":"JWT verified successfully","userId":"specialist-balane-1","role":"Specialist"}
